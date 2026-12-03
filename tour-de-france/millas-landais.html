@@ -278,4 +278,26 @@ window.jxFireworks=function(n){const k=n||3;cv.style.background='rgba(18,10,45,.
 let last='',lt=0;
 new MutationObserver(ms=>{ms.forEach(m=>{const el=m.target.nodeType==1?m.target:m.target.parentElement;if(!el||!el.classList||!el.classList.contains('msg'))return;const t=el.textContent.trim();if(!t)return;const now=Date.now();if(t===last&&now-lt<1500)return;
  if(/^(Bravo|Super|Quel super|Très bien|Bien vu)/.test(t)){last=t;lt=now;jxFireworks(/^Bien vu|^Très bien/.test(t)?1:(/tout|juste|ordre|écrit|trouvé|puzzle|prêt|reconstitué|dessert/.test(t)?6:3))}})}).observe(document.body,{subtree:true,childList:true,characterData:true});
+})();</script><script>/*SON-JEUX*/(function(){
+const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+let ctx=null,on=true;try{on=localStorage.getItem('pcv_son')!=='0'}catch(_){}
+const bt=document.createElement('button');bt.type='button';bt.id='jxson';
+bt.style.cssText='position:fixed;left:10px;bottom:10px;z-index:56;min-height:54px;border-radius:999px;border:3px solid #a02438;background:#fff;color:#3a2410;font:bold 1rem Georgia,serif;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0004;padding:0 16px;display:flex;align-items:center;gap:8px';
+function lab(){bt.innerHTML=on?'<span style="font-size:1.5rem">🔊</span>Son':'<span style="font-size:1.5rem">🔇</span>Sans son';bt.setAttribute('aria-label',on?'Couper le son':'Remettre le son')}lab();document.body.appendChild(bt);
+function C(){if(!ctx)ctx=new AC();if(ctx.state==='suspended')ctx.resume();return ctx}
+function part(f,t,d,v,tau){const c=C(),o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+t;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.004);g.gain.setTargetAtTime(0,t0+.004,tau);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+d+.05)}
+function bell(f,t,d,v,h,hv,dec){if(!on)return;h=h||[1,2.76,5.4];hv=hv||[1,.4,.15];dec=dec||3.5;h.forEach((m,i)=>part(f*m,t,d,v*.35*hv[i],1/(dec/(d/2.2)+dec*m*.5)))}
+function mar(f,t,d,v){bell(f,t,d,v,[1,3.9],[1,.25],5)}
+bt.addEventListener('click',()=>{on=!on;try{localStorage.setItem('pcv_son',on?'1':'0')}catch(_){}lab();if(on){C();bell(1047,0,.8,.8)}});
+const S={
+ non(){mar(392,0,1.2,1);mar(294,.4,1.4,1)},
+ ding(){bell(1047,0,1.6,1);bell(1319,.2,1.6,1)},
+ bravo(){[523,659,784,1047].forEach((f,i)=>mar(f,i*.18,1.2,1));[523,659,784,1047].forEach(f=>bell(f,.85,1.5,.6))},
+ gagne(){[523,659,784,1047,1319,1568].forEach((f,i)=>mar(f,i*.15,1.3,1));[523,659,784,1047,1319].forEach(f=>bell(f,1,2.2,.55));const q=[1568,2093,2637,3136];for(let k=0;k<14;k++)bell(q[Math.floor(Math.random()*4)],1.2+k*.14,.7,.25,[1],[1],6)}};
+window.jxSon=S;
+let last='',lt=0;
+new MutationObserver(ms=>{ms.forEach(m=>{const el=m.target.nodeType==1?m.target:m.target.parentElement;if(!el||!el.classList||!el.classList.contains('msg'))return;const t=el.textContent.trim();if(!t)return;const now=Date.now();if(t===last&&now-lt<1500)return;
+ if(/^(Bravo|Super|Quel super)/.test(t)){last=t;lt=now;/tout|juste|ordre|écrit|trouvé|puzzle|prêt|reconstitué|dessert/.test(t)?S.gagne():S.bravo()}
+ else if(/^(Bien vu|Très bien)/.test(t)){last=t;lt=now;S.ding()}
+ else if(/^(Pas |Ce n|Non|Il y a une erreur|\d+ bonne)/.test(t)){last=t;lt=now;S.non()}})}).observe(document.body,{subtree:true,childList:true,characterData:true});
 })();</script></body></html>
