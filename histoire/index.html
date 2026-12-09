@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petit Chef Vincent</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#4A4A1A;display:flex;justify-content:center}
+.screen{display:none;min-height:100vh;flex-direction:column;width:100%;max-width:480px;background:#E8C99A}
+.screen.on{display:flex}
+/* JEU OVERLAY */
+.jeu-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:100;align-items:center;justify-content:center;padding:20px}
+.jeu-overlay.on{display:flex}
+.jeu-box{background:#FDF6EC;border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto}
+.jeu-titre{font-size:1.1rem;font-weight:bold;color:#3E2008;text-align:center;margin-bottom:6px}
+.jeu-sous{font-size:0.82rem;color:#6B3A2A;text-align:center;margin-bottom:10px}
+.jeu-scene{font-size:3rem;text-align:center;margin:10px 0}
+.jeu-vie{font-size:1.3rem;text-align:center;margin-bottom:8px}
+.jeu-question{font-size:0.95rem;font-weight:bold;color:#3E2008;margin-bottom:12px;line-height:1.4}
+.jeu-rep{width:100%;background:#FDF6EC;border:2px solid #C49A6C;color:#3E2008;padding:10px 13px;border-radius:12px;margin-bottom:6px;cursor:pointer;text-align:left;font-family:inherit;font-size:0.87rem}
+.jeu-rep.ok{background:#4CAF50!important;color:white!important;border-color:#388E3C!important}
+.jeu-rep.ko{background:#e53935!important;color:white!important;border-color:#b71c1c!important}
+.jeu-msg{font-size:0.9rem;color:#3E2008;margin-top:8px;min-height:24px;text-align:center;font-style:italic}
+.jeu-score{font-size:2rem;font-weight:bold;color:#3E2008;text-align:center;margin:8px 0}
+.jeu-btn{display:block;width:100%;background:#C49A6C;color:white;border:none;border-radius:20px;padding:12px;font-family:inherit;font-size:0.9rem;cursor:pointer;margin-top:10px}
+.jeu-fermer{display:block;width:100%;background:#f5e6d0;border:2px solid #C49A6C;color:#6B3A2A;border-radius:12px;padding:10px;font-family:inherit;font-size:0.85rem;cursor:pointer;margin-top:8px}
+/* POUR ALLER PLUS LOIN */
+.pal-item{background:#FDF6EC;border:2px solid #C49A6C;border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer}
+.pal-item h4{font-size:0.9rem;color:#3E2008;margin-bottom:4px}
+.pal-item p{font-size:0.8rem;color:#6B3A2A;line-height:1.4}
+/* ACCUEIL */
+.home-header{background:linear-gradient(180deg,#5C3317 0%,#7B4A2A 100%);padding:24px 20px 20px;text-align:center}
+.home-avatar{width:100px;height:100px;border-radius:50%;border:4px solid #C49A6C;overflow:hidden;margin:0 auto 10px}
+.home-avatar img{width:100%;height:100%;object-fit:cover}
+.home-title{color:#FDF6EC;font-size:1.45rem}
+.home-sub{color:rgba(255,255,255,0.85);font-size:0.88rem;margin-top:4px}
+.home-bubble{background:white;border:2px solid #C49A6C;border-radius:16px;padding:12px 16px;margin:14px 16px;font-size:0.9rem;color:#3E2008;text-align:center}
+.home-section{padding:12px 16px 4px;font-size:0.78rem;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#6B3A2A}
+.cards{padding:8px 16px 4px;display:flex;flex-direction:column;gap:10px}
+.card{background:white;border-radius:18px;box-shadow:0 4px 18px rgba(62,32,8,.35);cursor:pointer;overflow:hidden;display:flex;align-items:center;transition:transform .1s}
+.card:active{transform:scale(.97)}
+.card-illus{width:80px;height:80px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;flex-shrink:0}
+.card-s{background:linear-gradient(135deg,#fff3e0,#ffe0b2)}
+.card-d{background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+.card-f{background:linear-gradient(135deg,#e3f2fd,#bbdefb)}
+.card-locked{background:#f5f5f5}
+.card-text{padding:10px;flex:1}
+.card-text h3{font-size:0.95rem;color:#3E2008}
+.card-text p{font-size:0.78rem;color:#6B3A2A;margin-top:2px}
+.card-arrow{font-size:1.5rem;color:#C49A6C;padding-right:12px}
+.ens-btn{margin:6px 16px 0;display:block;background:#3E2008;color:#C49A6C;border:none;border-radius:14px;padding:13px 16px;font-family:inherit;font-size:0.88rem;cursor:pointer;width:calc(100% - 32px);text-align:left}
+.home-footer{text-align:center;padding:14px;color:#C49A6C;font-size:0.75rem;margin-top:auto}
+/* RECETTE */
+.rec-topbar{background:linear-gradient(135deg,#3E2008,#6B3A2A);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.back{background:none;border:none;font-size:2rem;cursor:pointer}
+.rec-topbar h2{color:#FDF6EC;font-size:1rem}
+.rec-topbar p{color:#C49A6C;font-size:0.78rem}
+.rec-content{padding:0 16px 100px;flex:1}
+.sec-lbl{font-size:0.82rem;font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#FDF6EC;background:#6B8E23;margin:20px -16px 12px;padding:12px 20px;display:block;border-radius:0;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+.qbtn{width:100%;background:white;border:2px solid #C49A6C;color:#3E2008;padding:11px 14px;border-radius:14px;cursor:pointer;text-align:left;font-family:inherit;font-size:0.9rem;margin-bottom:7px}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.bu{max-width:86%;padding:11px 14px;border-radius:18px;font-size:0.9rem;line-height:1.5}
+.bu.u{align-self:flex-end;background:#6B3A2A;color:white;border-radius:18px 18px 4px 18px}
+.bu.c{align-self:flex-start;background:white;color:#3E2008;border:2px solid #C49A6C;border-radius:18px 18px 18px 4px}
+.dots-w{align-self:flex-start;background:white;padding:10px 14px;border-radius:18px;border:2px solid #C49A6C}
+.dot{display:inline-block;width:8px;height:8px;background:#C49A6C;border-radius:50%;animation:bop 1s infinite;margin:0 2px}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.listen{background:none;border:none;color:#C49A6C;font-size:0.8rem;cursor:pointer;padding:3px 0 0;display:block}
+.input-bar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px;background:#FDF6EC;border-top:2px solid #C49A6C;z-index:10}
+.input-bar textarea{flex:1;border:2px solid #C49A6C;border-radius:12px;padding:9px 12px;font-family:inherit;font-size:0.9rem;color:#3E2008;background:white;resize:none;min-height:42px}
+.send{width:42px;height:42px;background:#6B3A2A;border:none;border-radius:50%;color:white;font-size:1.1rem;cursor:pointer;flex-shrink:0}
+/* QUIZ */
+.quiz-box{background:white;border:2px solid #C49A6C;border-radius:18px;padding:16px;margin-bottom:16px}
+.qprog{font-size:0.78rem;color:#C49A6C;margin-bottom:6px}
+.qq{font-size:0.95rem;font-weight:bold;color:#3E2008;margin-bottom:12px;line-height:1.4}
+.rep{width:100%;background:#FDF6EC;border:2px solid #C49A6C;color:#3E2008;padding:10px 13px;border-radius:12px;margin-bottom:6px;cursor:pointer;text-align:left;font-family:inherit;font-size:0.87rem}
+.rep.ok{background:#4CAF50!important;color:white!important;border-color:#388E3C!important}
+.rep.ko{background:#e53935!important;color:white!important;border-color:#b71c1c!important}
+.score-wrap{text-align:center;padding:8px 0}
+.score-num{font-size:2.2rem;font-weight:bold;color:#3E2008;margin:6px 0}
+.score-msg{font-size:1rem;color:#6B3A2A;margin-bottom:12px}
+.restart{background:#C49A6C;color:white;border:none;border-radius:20px;padding:10px 24px;font-family:inherit;font-size:0.9rem;cursor:pointer}
+/* DICTÉE */
+.dictee-niveaux{display:flex;gap:8px;margin-bottom:10px}
+.niv-btn{background:white;border:2px solid #C49A6C;color:#6B3A2A;padding:7px 14px;border-radius:20px;cursor:pointer;font-family:inherit;font-size:0.82rem}
+.niv-btn.on{background:#6B3A2A;color:#FDF6EC}
+.play-btn{display:block;width:100%;background:#6B3A2A;color:#FDF6EC;border:none;border-radius:12px;padding:13px;font-family:inherit;font-size:0.9rem;cursor:pointer;margin:8px 0}
+.phrase-btn{display:block;width:100%;background:#FDF6EC;border:2px solid #C49A6C;color:#3E2008;border-radius:12px;padding:9px 14px;font-family:inherit;font-size:0.85rem;margin-bottom:5px;text-align:left;cursor:pointer}
+.stop-btn{display:block;width:100%;background:#e53935;color:white;border:none;border-radius:12px;padding:9px;font-family:inherit;font-size:0.85rem;cursor:pointer}
+/* MODE GUIDÉ */
+.guide-box{background:white;border:2px solid #C49A6C;border-radius:18px;padding:16px;margin-bottom:16px}
+.guide-prog{display:flex;gap:4px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+.gdot{width:10px;height:10px;border-radius:50%;background:#f5e6d0;border:1px solid #C49A6C}
+.gdot.active{background:#6B3A2A}.gdot.done{background:#4CAF50}
+.guide-num{font-size:0.75rem;color:#C49A6C;margin-bottom:5px;font-weight:bold;text-transform:uppercase}
+.guide-txt{font-size:0.9rem;color:#3E2008;line-height:1.6;margin-bottom:12px;white-space:pre-line}
+.guide-next{width:100%;background:#6B3A2A;color:#FDF6EC;border:none;border-radius:12px;padding:13px;font-family:inherit;font-size:0.9rem;cursor:pointer;font-weight:bold}
+.guide-prev{width:100%;background:#FDF6EC;border:2px solid #C49A6C;color:#6B3A2A;border-radius:12px;padding:10px;font-family:inherit;font-size:0.9rem;cursor:pointer;margin-bottom:8px}
+/* MUSIQUE */
+.musique-btn{width:100%;background:#3E2008;color:#FDF6EC;border:none;border-radius:14px;padding:13px;font-family:inherit;font-size:0.9rem;cursor:pointer;text-align:left;margin-bottom:6px}
+/* TÉLÉCHARGEMENT */
+.dl-btn{width:100%;background:#3E2008;color:#FDF6EC;border:none;border-radius:12px;padding:13px;font-family:inherit;font-size:0.9rem;cursor:pointer;text-align:left;margin-bottom:8px}
+/* FRISE */
+#s-frise{background:#FDF6EC}
+.frise-header{background:linear-gradient(135deg,#3E2008,#6B3A2A);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.frise-header h2{color:#FDF6EC;font-size:1rem}
+.frise-card{min-width:110px;max-width:110px;height:130px;background:white;border-radius:14px 14px 4px 4px;padding:10px 8px;text-align:center;cursor:pointer;border:2px solid #C49A6C;border-bottom:4px solid #C49A6C;transition:transform .1s;flex-shrink:0;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.frise-card:active{transform:scale(.95)}
+.frise-card.locked{opacity:0.55;cursor:default}
+.fc-emoji{font-size:1.8rem;margin-bottom:4px}
+.fc-nom{font-size:0.7rem;font-weight:bold;color:#3E2008;line-height:1.2;margin-bottom:3px}
+.fc-date{font-size:0.63rem;color:#C49A6C}
+.fc-done{font-size:0.8rem;margin-top:4px}
+/* ENCARTS */
+.encart-periode{background:white;border-radius:16px;padding:16px;margin:8px 16px 0;border-left:5px solid #C49A6C;display:none}
+.encart-periode.visible{display:block}
+.encart-titre{font-size:0.95rem;font-weight:bold;color:#3E2008;margin-bottom:4px}
+.encart-dates{font-size:0.75rem;font-weight:bold;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.encart-texte{font-size:0.85rem;color:#3E2008;line-height:1.6;margin-bottom:10px}
+.pers-card{border-radius:10px;padding:10px;margin-bottom:7px;border-left:3px solid #C49A6C}
+.pers-nom{font-size:0.8rem;font-weight:bold;margin-bottom:3px}
+.pers-texte{font-size:0.8rem;color:#3E2008;line-height:1.5}
+/* CARNET */
+#s-carnet{background:#FDF6EC}
+.carnet-header{background:linear-gradient(135deg,#3E2008,#6B3A2A);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.carnet-header h2{color:#FDF6EC;font-size:1rem}
+.carnet-body{padding:16px}
+.carnet-recette{background:white;border:2px solid #C49A6C;border-radius:16px;padding:14px;margin-bottom:12px}
+.carnet-row{display:flex;justify-content:space-between;align-items:center;font-size:0.85rem;color:#6B3A2A;padding:4px 0;border-bottom:1px solid #f5e6d0}
+.carnet-row:last-child{border-bottom:none}
+.carnet-check{width:28px;height:28px;border-radius:50%;border:2px solid #C49A6C;display:flex;align-items:center;justify-content:center;font-size:0.9rem;cursor:pointer;background:white}
+.carnet-check.done{background:#4CAF50;border-color:#388E3C;color:white}
+.reset-btn{display:block;width:100%;background:#f5e6d0;border:2px solid #C49A6C;color:#6B3A2A;border-radius:12px;padding:10px;font-family:inherit;font-size:0.85rem;cursor:pointer;margin-top:8px}
+/* ENSEIGNANTS */
+.ens-topbar{background:#3E2008;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.ens-topbar h2{color:#FDF6EC;font-size:1.05rem}
+.ens-body{padding:16px}
+.ens-card{background:white;border:2px solid #C49A6C;border-radius:16px;padding:16px;margin-bottom:14px}
+.ens-card h3{color:#3E2008;font-size:1rem;margin-bottom:6px}
+.ens-card p{color:#6B3A2A;font-size:0.85rem;line-height:1.5;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<div id="home" class="screen on">
+  <div class="home-header">
+    <div class="home-avatar"><img src="data:image/jpeg;base64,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" alt="Petit Chef Vincent"></div>
+    <div class="home-title">Petit Chef Vincent</div>
+    <div class="home-sub">Ton compagnon pâtissier à travers l'Histoire</div>
+  </div>
+  
+
+  <p class="home-section">🏛️ Antiquité — 3 recettes</p>
+  <div class="cards">
+    <div class="card" onclick="openRecette('savillum')"><div class="card-illus card-s">🏛️</div><div class="card-text"><h3>Savillum</h3><p>Gâteau au fromage • Rome antique • IIe s. av. J.-C.</p></div><div class="card-arrow">›</div></div>
+    <div class="card" onclick="openRecette('dulcia')"><div class="card-illus card-d">🏺</div><div class="card-text"><h3>Dulcia domestica</h3><p>Dattes au miel • Rome antique • Ier s. ap. J.-C.</p></div><div class="card-arrow">›</div></div>
+    <div class="card" onclick="openRecette('faludhaj')"><div class="card-illus card-f">🌙</div><div class="card-text"><h3>Faludhaj</h3><p>Pudding doré • Bagdad abbasside • VIIIe–Xe s.</p></div><div class="card-arrow">›</div></div>
+  </div>
+
+  <p class="home-section" style="margin-top:10px">⚔️ Moyen Âge — 3 recettes</p>
+  <div class="cards">
+    <div class="card card-locked"><div class="card-illus" style="background:#f3e5f5;font-size:2.5rem">🕌</div><div class="card-text"><h3>Ka'k</h3><p>Biscuit • Al-Andalus • XIIIe s.</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+    <div class="card card-locked"><div class="card-illus" style="background:#e8eaf6;font-size:2.5rem">🏰</div><div class="card-text"><h3>Taillis</h3><p>Pain sucré • France médiévale • XIVe s.</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+    <div class="card card-locked"><div class="card-illus" style="background:#fff8e1;font-size:2.5rem">⛪</div><div class="card-text"><h3>Tarta de Santiago</h3><p>Tarte aux amandes • Galice • XVIe s.</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+  </div>
+
+  <p class="home-section" style="margin-top:10px">🕯️ Temps modernes — 3 recettes</p>
+  <div class="cards">
+    <div class="card card-locked"><div class="card-illus" style="background:#e8f5e9;font-size:2.5rem">⚜️</div><div class="card-text"><h3>Flan</h3><p>Flan • France, Bonnefons • 1654</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+    <div class="card card-locked"><div class="card-illus" style="background:#e0f2f1;font-size:2.5rem">🫖</div><div class="card-text"><h3>Pound Cake</h3><p>Gâteau • Angleterre, Glasse • 1747</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+    <div class="card card-locked"><div class="card-illus" style="background:#fafafa;font-size:2.5rem">🎀</div><div class="card-text"><h3>Massepain à l'Allemande</h3><p>Confiserie • France, Gilliers • 1751</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+  </div>
+
+  <p class="home-section" style="margin-top:10px">🚀 XIX<span style="font-size:0.6em;vertical-align:super">e</span> – XX<span style="font-size:0.6em;vertical-align:super">e</span> – XXI<span style="font-size:0.6em;vertical-align:super">e</span> siècle — 3 recettes</p>
+  <div class="cards">
+    <div class="card card-locked"><div class="card-illus" style="background:#e1f5fe;font-size:2.5rem">👨‍🍳</div><div class="card-text"><h3>Blanc-Manger</h3><p>Crème • France, Carême • XIXe s.</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+    <div class="card card-locked"><div class="card-illus" style="background:#efebe9;font-size:2.5rem">🪖</div><div class="card-text"><h3>Gâteau de guerre</h3><p>Gâteau • France • 1914–1918</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+    <div class="card card-locked"><div class="card-illus" style="background:#e8f5e9;font-size:2.5rem">🌍</div><div class="card-text"><h3>Mousse Spatiale</h3><p>Mousse • ISS • 2023</p></div><div class="card-arrow" style="color:#ccc">🚧</div></div>
+  </div>
+
+  <button class="ens-btn" style="background:#C49A6C;color:#3E2008;margin-top:10px" onclick="show('s-frise')">🗺️ Frise chronologique — Les 12 recettes dans le temps</button>
+  <button class="ens-btn" style="margin-top:6px" onclick="show('s-carnet')">📔 Mon carnet de bord — Mes recettes &amp; scores</button>
+  <div class="home-footer">★ Viens pâtisser avec Petit Chef Vincent ! — Vincent Marmeisse ★</div>
+</div>
+
+<!-- PAGE RECETTE -->
+<div id="recette" class="screen">
+  <div class="rec-topbar">
+    <button class="back" onclick="show('home')">⬅️</button>
+    <div><h2 id="rec-titre"></h2><p id="rec-sous"></p></div>
+  </div>
+  <div class="rec-content" id="rec-content">
+    <span class="sec-lbl">💬 Questions rapides</span>
+    <div id="quick-btns"></div>
+    <div class="chat" id="chat-zone"></div>
+    <div style="height:60px"></div>
+    <span class="sec-lbl">🎯 Quiz — 10 questions</span>
+    <div class="quiz-box" id="quiz-zone"></div>
+    <span class="sec-lbl">📝 Dictée audio</span>
+    <div id="dictee-niveaux-zone" class="dictee-niveaux"></div>
+    <div style="background:white;border:2px solid #C49A6C;border-radius:18px;padding:16px;margin-bottom:16px"><div id="dictee-zone"></div></div>
+    <span class="sec-lbl">👨‍🍳 Mode guidé audio — Je pâtisse !</span>
+    <div class="guide-box"><div id="guide-zone"></div></div>
+    <span class="sec-lbl">🚀 Pour aller plus loin</span>
+    <div id="pal-zone" style="margin-bottom:16px"></div>
+    <div id="ens-recette" style="display:none;margin-bottom:16px;"></div>
+    <div style="height:20px"></div>
+  </div>
+  <div class="input-bar">
+    <textarea id="userInput" placeholder="Pose ta question..." rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+    <button class="send" onclick="sendMsg()">🍴</button>
+  </div>
+</div>
+
+<!-- FRISE -->
+<div id="s-frise" class="screen">
+  <div class="frise-header">
+    <button class="back" onclick="show('home')">⬅️</button>
+    <h2>🗺️ Voyage dans le temps — 12 recettes</h2>
+  </div>
+  <div style="padding:12px 16px 6px"><p style="font-size:0.85rem;color:#6B3A2A">Fais glisser la frise ➡️ et appuie sur une recette !</p></div>
+  <div style="overflow-x:auto;padding:0 16px 16px;-webkit-overflow-scrolling:touch" onscroll="detecterPeriode(this)">
+    <div style="display:flex;align-items:flex-end;gap:0;min-width:max-content;padding-bottom:10px;position:relative">
+      <div style="position:absolute;bottom:0;left:0;right:0;height:10px;background:linear-gradient(90deg,#E53935 0%,#E53935 25%,#1565C0 25%,#1565C0 50%,#2E7D32 50%,#2E7D32 75%,#FF6D00 75%);border-radius:5px"></div>
+
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="font-size:0.85rem;font-weight:bold;color:#E53935;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;white-space:nowrap">🏛️ Antiquité <span style="color:black;font-size:0.85rem">▶</span></div>
+        <div style="display:flex;gap:8px">
+          <div class="frise-card" onclick="ouvrirFrise('savillum')" style="border-color:#E53935"><div class="fc-emoji">🏛️</div><div class="fc-nom">Savillum</div><div class="fc-date">IIe s. av. J.-C.</div><div class="fc-done" id="fd-savillum">⭐</div></div>
+          <div class="frise-card" onclick="ouvrirFrise('dulcia')" style="border-color:#E53935"><div class="fc-emoji">🏺</div><div class="fc-nom">Dulcia domestica</div><div class="fc-date">Ier s. ap. J.-C.</div><div class="fc-done" id="fd-dulcia">⭐</div></div>
+          <div class="frise-card" onclick="ouvrirFrise('faludhaj')" style="border-color:#E53935"><div class="fc-emoji">🌙</div><div class="fc-nom">Faludhaj</div><div class="fc-date">VIIIe–Xe s.</div><div class="fc-done" id="fd-faludhaj">⭐</div></div>
+        </div>
+      </div>
+      <div style="width:20px;flex-shrink:0;align-self:center;margin-bottom:20px"><div style="height:2px;background:#ccc"></div></div>
+
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="font-size:0.85rem;font-weight:bold;color:#1565C0;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;white-space:nowrap">⚔️ Moyen Âge <span style="color:black;font-size:0.85rem">▶</span></div>
+        <div style="display:flex;gap:8px">
+          <div class="frise-card locked" style="border-color:#1565C0"><div class="fc-emoji">🕌</div><div class="fc-nom">Ka'k</div><div class="fc-date">XIIIe s.</div><div class="fc-done">🚧</div></div>
+          <div class="frise-card locked" style="border-color:#1565C0"><div class="fc-emoji">🏰</div><div class="fc-nom">Taillis</div><div class="fc-date">XIVe s.</div><div class="fc-done">🚧</div></div>
+          <div class="frise-card locked" style="border-color:#1565C0"><div class="fc-emoji">⛪</div><div class="fc-nom">Tarta de Santiago</div><div class="fc-date">XVIe s.</div><div class="fc-done">🚧</div></div>
+        </div>
+      </div>
+      <div style="width:20px;flex-shrink:0;align-self:center;margin-bottom:20px"><div style="height:2px;background:#ccc"></div></div>
+
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="font-size:0.85rem;font-weight:bold;color:#2E7D32;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;white-space:nowrap">🕯️ Temps modernes <span style="color:black;font-size:0.85rem">▶</span></div>
+        <div style="display:flex;gap:8px">
+          <div class="frise-card locked" style="border-color:#2E7D32"><div class="fc-emoji">⚜️</div><div class="fc-nom">Flan</div><div class="fc-date">1654</div><div class="fc-done">🚧</div></div>
+          <div class="frise-card locked" style="border-color:#2E7D32"><div class="fc-emoji">🫖</div><div class="fc-nom">Pound Cake</div><div class="fc-date">1747</div><div class="fc-done">🚧</div></div>
+          <div class="frise-card locked" style="border-color:#2E7D32"><div class="fc-emoji">🎀</div><div class="fc-nom">Massepain</div><div class="fc-date">1751</div><div class="fc-done">🚧</div></div>
+        </div>
+      </div>
+      <div style="width:20px;flex-shrink:0;align-self:center;margin-bottom:20px"><div style="height:2px;background:#ccc"></div></div>
+
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="font-size:0.85rem;font-weight:bold;color:#FF6D00;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;white-space:nowrap">🚀 XIX<span style="font-size:0.6em;vertical-align:super">e</span>–XX<span style="font-size:0.6em;vertical-align:super">e</span>–XXI<span style="font-size:0.6em;vertical-align:super">e</span> siècle</div>
+        <div style="display:flex;gap:8px">
+          <div class="frise-card locked" style="border-color:#FF6D00"><div class="fc-emoji">👨‍🍳</div><div class="fc-nom">Blanc-Manger</div><div class="fc-date">XIXe s.</div><div class="fc-done">🚧</div></div>
+          <div class="frise-card locked" style="border-color:#FF6D00"><div class="fc-emoji">🪖</div><div class="fc-nom">Gâteau de guerre</div><div class="fc-date">1914–18</div><div class="fc-done">🚧</div></div>
+          <div class="frise-card locked" style="border-color:#FF6D00"><div class="fc-emoji">🌍</div><div class="fc-nom">Mousse Spatiale</div><div class="fc-date">2023</div><div class="fc-done">🚧</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:0 16px;display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+    <span style="font-size:0.75rem;color:#6B3A2A">⭐ Recette explorée</span>
+    <span style="font-size:0.75rem;color:#6B3A2A">🚧 Bientôt disponible</span>
+  </div>
+
+  <!-- ENCARTS PÉRIODES -->
+  <div id="encart-antiquite" class="encart-periode visible" style="border-left-color:#E53935">
+    <div class="encart-titre">🏛️ L'Antiquité</div>
+    <div class="encart-dates" style="color:#E53935">Environ 3000 av. J.-C. → 476 ap. J.-C.</div>
+    <div class="encart-texte">L'Antiquité, c'est l'époque des grandes civilisations anciennes — Égyptiens, Grecs et Romains. À Rome, on mange du pain, des légumes, de l'huile d'olive et beaucoup de miel. Le sucre n'existe pas encore ! Les riches Romains donnent de grands banquets où l'on mange allongé sur des divans.</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
+      <div class="pers-card" style="background:#FFEBEE;border-left-color:#C62828">
+        <div style="font-size:0.88rem;font-weight:bold;color:#C62828;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Savillum</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Virgile (70-19 av. J.-C.)</b> — le plus grand poète de la Rome antique. Son œuvre la plus célèbre, l'Énéide, raconte les aventures d'Énée, héros troyen et ancêtre des Romains. À son époque, le savillum était servi lors des grandes fêtes !</div>
+      </div>
+      <div class="pers-card" style="background:#FFEBEE;border-left-color:#C62828">
+        <div style="font-size:0.88rem;font-weight:bold;color:#C62828;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Dulcia domestica</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Cicéron (106-43 av. J.-C.)</b> — le plus grand orateur de Rome. Ses discours au Sénat faisaient trembler ses ennemis ! Il adorait les banquets romains où l'on servait les dulcia domestica en fin de repas.</div>
+      </div>
+      <div class="pers-card" style="background:#FFEBEE;border-left-color:#C62828">
+        <div style="font-size:0.88rem;font-weight:bold;color:#C62828;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Faludhaj</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Haroun al-Rachid (763-809)</b> — le Calife de Bagdad, héros des Mille et Une Nuits ! Sous son règne, Bagdad était la plus grande ville du monde. Le faludhaj trônait sur sa table lors des somptueux banquets du palais.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="encart-moyen" class="encart-periode" style="border-left-color:#1565C0">
+    <div class="encart-titre">⚔️ Le Moyen Âge</div>
+    <div class="encart-dates" style="color:#1565C0">476 → 1492</div>
+    <div class="encart-texte">Le Moyen Âge commence quand l'Empire romain s'effondre et se termine quand Christophe Colomb découvre l'Amérique. En Espagne, les civilisations arabe et chrétienne se côtoient — c'est Al-Andalus, une époque de grande richesse culturelle où la cuisine est parfumée d'épices venues d'Orient.</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
+      <div class="pers-card" style="background:#E3F2FD;border-left-color:#0D47A1">
+        <div style="font-size:0.88rem;font-weight:bold;color:#0D47A1;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Ka'k</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Averroès (1126-1198)</b> — le plus grand philosophe et médecin d'Al-Andalus. Né à Cordoue, il traduisit les œuvres d'Aristote et influença toute la pensée européenne.</div>
+      </div>
+      <div class="pers-card" style="background:#E3F2FD;border-left-color:#0D47A1">
+        <div style="font-size:0.88rem;font-weight:bold;color:#0D47A1;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Taillis</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Jeanne d'Arc (1412-1431)</b> — une jeune paysanne française qui entendit des voix lui demandant de libérer la France des Anglais. Elle mena l'armée à la victoire avant d'être brûlée à 19 ans.</div>
+      </div>
+      <div class="pers-card" style="background:#E3F2FD;border-left-color:#0D47A1">
+        <div style="font-size:0.88rem;font-weight:bold;color:#0D47A1;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Tarta de Santiago</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Christophe Colomb (1451-1506)</b> — le navigateur génois qui découvrit l'Amérique en 1492 en partant justement de l'Espagne ! C'est à cette époque que la tarte aux amandes de Compostelle devint célèbre.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="encart-modernes" class="encart-periode" style="border-left-color:#2E7D32">
+    <div class="encart-titre">🕯️ Les Temps modernes</div>
+    <div class="encart-dates" style="color:#2E7D32">1492 → 1789</div>
+    <div class="encart-texte">Les Temps modernes commencent avec la découverte de l'Amérique et se terminent avec la Révolution française. Le sucre de canne arrive d'Amérique et transforme la pâtisserie. Les premiers grands livres de cuisine sont écrits.</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
+      <div class="pers-card" style="background:#E8F5E9;border-left-color:#1B5E20">
+        <div style="font-size:0.88rem;font-weight:bold;color:#1B5E20;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Flan</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Louis XIV (1638-1715)</b> — le Roi Soleil, régnait depuis Versailles. Grand gourmand, il mangeait jusqu'à 40 plats par repas ! La cuisine française devint la plus admirée d'Europe sous son règne.</div>
+      </div>
+      <div class="pers-card" style="background:#E8F5E9;border-left-color:#1B5E20">
+        <div style="font-size:0.88rem;font-weight:bold;color:#1B5E20;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Pound Cake</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Isaac Newton (1643-1727)</b> — le plus grand savant anglais. Il découvrit la gravité en voyant tomber une pomme ! Il vécut dans cette Angleterre où le tea time et le pound cake étaient des rituels quotidiens.</div>
+      </div>
+      <div class="pers-card" style="background:#E8F5E9;border-left-color:#1B5E20">
+        <div style="font-size:0.88rem;font-weight:bold;color:#1B5E20;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Massepain</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Marie-Antoinette (1755-1793)</b> — reine de France, célèbre pour son amour des fêtes et des douceurs. Elle adorait les confiseries raffinées comme le massepain.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="encart-xix" class="encart-periode" style="border-left-color:#FF6D00">
+    <div class="encart-titre">🚀 XIX<span style="font-size:0.7em;vertical-align:super">e</span>–XX<span style="font-size:0.7em;vertical-align:super">e</span>–XXI<span style="font-size:0.7em;vertical-align:super">e</span> siècle</div>
+    <div class="encart-dates" style="color:#FF6D00">1789 → aujourd'hui</div>
+    <div class="encart-texte">Après la Révolution française, la pâtisserie devient un vrai métier. Deux guerres mondiales obligent les cuisiniers à inventer des recettes sans beurre ni œufs. En 2023, des astronautes préparent une mousse au chocolat dans l'espace !</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px">
+      <div class="pers-card" style="background:#FFF3E0;border-left-color:#E65100">
+        <div style="font-size:0.88rem;font-weight:bold;color:#E65100;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Blanc-Manger</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Napoléon Bonaparte (1769-1821)</b> — le général devenu Empereur des Français. Marie-Antoine Carême, l'inventeur du blanc-manger, cuisinait pour lui ! Partout où il passait, la cuisine française le suivait.</div>
+      </div>
+      <div class="pers-card" style="background:#FFF3E0;border-left-color:#E65100">
+        <div style="font-size:0.88rem;font-weight:bold;color:#E65100;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Gâteau de guerre</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Charles de Gaulle (1890-1970)</b> — le général qui refusa la défaite face à l'Allemagne nazie. Le 18 juin 1940, il lança son célèbre appel à la résistance depuis Londres.</div>
+      </div>
+      <div class="pers-card" style="background:#FFF3E0;border-left-color:#E65100">
+        <div style="font-size:0.88rem;font-weight:bold;color:#E65100;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Mousse Spatiale</div>
+        <div style="font-size:0.72rem;color:#6B3A2A;font-style:italic;margin-bottom:5px">Personnage célèbre de cette époque qui a probablement dégusté cette recette :</div>
+        <div class="pers-texte"><b>Claudie Haigneré (1957-)</b> — la première femme française à être allée dans l'espace ! Médecin et astronaute, elle incarne cette ère extraordinaire où l'Homme cuisine même dans les étoiles !</div>
+      </div>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- CARNET DE BORD -->
+<div id="s-carnet" class="screen">
+  <div class="carnet-header">
+    <button class="back" onclick="show('home')">⬅️</button>
+    <h2>📔 Mon carnet de bord</h2>
+  </div>
+  <div class="carnet-body">
+    <p style="font-size:0.85rem;color:#6B3A2A;margin-bottom:14px">Coche les recettes que tu as réalisées et retrouve tes scores !</p>
+    <div id="carnet-liste"></div>
+    <button class="reset-btn" onclick="resetCarnet()">🗑️ Tout effacer</button>
+  </div>
+</div>
+
+
+
+<script>
+// ══ NAVIGATION ══
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+  if (id === 's-carnet') renderCarnet();
+}
+
+function ouvrirFrise(id) { show('home'); setTimeout(()=>openRecette(id),100); }
+
+// ══ DONNÉES RECETTES ══
+const DATA = {
+  savillum:{
+    titre:'Savillum 🏛️', sous:'Gâteau au fromage • Rome antique • IIe s. av. J.-C.',
+    questions:[
+      {t:"🏛️ C'est quoi le savillum ?",q:"C'est quoi le savillum ?"},
+      {t:"📜 Qui est Caton l'Ancien ?",q:"Qui est Caton l'Ancien ?"},
+      {t:"🍯 Pourquoi du miel et pas du sucre ?",q:"Pourquoi du miel et pas du sucre ?"},
+      {t:"🔥 Comment sait-on si c'est cuit ?",q:"Comment sait-on si le savillum est cuit ?"},
+      {t:"🐑 C'est quoi le fromage de brebis ?",q:"C'est quoi le fromage de brebis ?"},
+      {t:"🏛️ C'était comment la vie à Rome ?",q:"C'était comment la vie à Rome ?"}
+    ],
+    rep:{
+      "savillum":"Quelle bonne question ! Le savillum c'est un gâteau au fromage de l'Antiquité romaine — l'ancêtre du cheesecake ! Il était fait avec du fromage de brebis, du miel, de la farine et des œufs. Vieux de plus de 2000 ans !",
+      "caton":"Caton l'Ancien était un grand écrivain romain du IIe siècle avant J.-C. Il a écrit De Agri Cultura — l'un des plus vieux textes latins encore conservés. C'est là qu'il a noté la recette du savillum, il y a plus de 2200 ans !",
+      "miel":"À l'époque romaine, le sucre n'existait pas encore en Europe ! On utilisait le miel pour sucrer tous les desserts. Les abeilles étaient donc très précieuses pour les Romains.",
+      "cuit":"On teste avec un cure-dent ! S'il ressort propre et sec, c'est cuit. Le savillum cuit d'abord à 200°C pendant 10 minutes, puis à 180°C pendant 50 à 55 minutes dans un moule en terre cuite.",
+      "brebis":"Le fromage de brebis est fait avec le lait des brebis — les mamans moutons ! Il est plus doux et légèrement sucré. À Rome, les troupeaux de brebis étaient très courants dans la campagne italienne.",
+      "rome":"La vie à Rome au temps de Caton, c'était très animé ! ️ Rome était déjà une grande ville avec des marchés, des temples, des bains publics. Les riches Romains donnaient de grands banquets, mangeaient allongés sur des divans, sans fourchette !"
+    },
+    quiz:[
+      {q:"D'où vient le savillum ?",r:["De Grèce","D'Italie — Rome antique","D'Égypte","De France"],b:1},
+      {q:"Quel écrivain romain a écrit la recette ?",r:["Jules César","Apicius","Caton l'Ancien","Néron"],b:2},
+      {q:"Quel ingrédient sucré remplace le sucre ?",r:["Du sirop","Du chocolat","Du sucre de canne","Du miel"],b:3},
+      {q:"Comment tester si le savillum est cuit ?",r:["Avec un cure-dent","En le secouant","Avec les doigts","En le goûtant"],b:0},
+      {q:"Comment sert-on le savillum ?",r:["Froid","En boule","Tiède à la cuillère","En soupe"],b:2},
+      {q:"D'où vient peut-être le mot savillum ?",r:["Du mot sucre","Du nom d'une déesse","Du mot sabulum : sable fin","Du mot saveur"],b:2},
+      {q:"Quelle est la bonne température de cuisson ?",r:["100°C","250°C","200°C","200°C puis 180°C"],b:3},
+      {q:"Quel moule est recommandé ?",r:["Silicone","Terre cuite","Aluminium","Verre"],b:1},
+      {q:"Que signifie sabulum en latin ?",r:["Miel doré","Fromage blanc","Gâteau sucré","Sable fin"],b:3},
+      {q:"Quand servait-on le savillum ?",r:["Au petit-déjeuner","Dans les temples","Pendant les guerres","Lors des grandes fêtes romaines"],b:3}
+    ],
+    dictee:{
+      1:{titre:"Niveau CE1",phrases:["Aujourd'hui, nous allons faire un gâteau romain.","Il faut des œufs, du miel et de la farine.","Le gâteau est doré et sucré.","Nous le mangeons avec nos amis."]},
+      2:{titre:"Niveau CE2-CM1",phrases:["Les Romains aimaient les bons gâteaux.","Ils utilisaient du miel, des œufs et du fromage frais.","Leur gâteau au fromage était doré et parfumé.","Ils le servaient lors des grandes fêtes."]},
+      3:{titre:"Niveau CM1-CM2",phrases:["Il y a plus de deux mille ans, les Romains préparaient déjà de délicieux desserts.","Ils mélangeaient du fromage de brebis, de la farine, des œufs et du miel pour faire un gâteau doré.","Ce dessert était servi lors des grandes fêtes romaines."]}
+    },
+    guide:[
+      {t:"Les ingrédients",e:"Ouvre ton livre à la page du Savillum et rassemble tous les ingrédients indiqués ! \n\nPrêt ? On commence !"},
+      {t:"Préchauffe le four",e:"Allume le four à 200°C !\n\nPrépare ton moule en terre cuite de 22 cm.\nHuile-le bien avec de l'huile d'olive."},
+      {t:"Mélange",e:"Dans un grand saladier :\n\n1. Le fromage de brebis\n2. La farine\n3. Les œufs un par un\n4. Le miel\n\nMélange jusqu'à obtenir une pâte lisse !"},
+      {t:"Verse dans le moule",e:"Verse la préparation dans le moule huilé.\n\nLisse la surface avec une spatule.\nSaupoudre des graines de pavot !"},
+      {t:"1re cuisson",e:"Enfourne à 200°C pendant 10 minutes.\n\nNe pas ouvrir le four !"},
+      {t:"2e cuisson",e:"Baisse le four à 180°C.\n\nPoursuis 50 à 55 minutes.\nLe savillum doit être bien doré !"},
+      {t:"Test de cuisson",e:"Pique le centre avec un cure-dent.\n\nIl ressort propre et sec ? C'est cuit !\nSinon : encore 5 minutes."},
+      {t:"Régale-toi !",e:"Le savillum est prêt ! \n\nLaisse tiédir 10 minutes.\nSers tiède avec un filet de miel.\nBravo petit pâtissier romain ! ️"}
+    ],
+  },
+  dulcia:{
+    titre:'Dulcia domestica 🏺', sous:'Dattes au miel • Rome antique • Ier s. ap. J.-C.',
+    questions:[
+      {t:"🌴 C'est quoi les dulcia domestica ?",q:"C'est quoi les dulcia domestica ?"},
+      {t:"📖 Qui est Apicius ?",q:"Qui est Apicius ?"},
+      {t:"🧂 Pourquoi du sel sur des dattes sucrées ?",q:"Pourquoi du sel sur les dattes sucrées ?"},
+      {t:"🛋️ C'est quoi un triclinium ?",q:"C'est quoi un triclinium ?"},
+      {t:"🌴 D'où viennent les dattes ?",q:"D'où venaient les dattes à Rome ?"},
+      {t:"🍽️ C'était quoi un banquet romain ?",q:"C'était quoi un banquet romain ?"}
+    ],
+    rep:{
+      "dulcia":"Les dulcia domestica, ce sont les douceurs de la maison romaine ! On dénoyaute des dattes, on les garnit de noix, on les caramélise dans du miel chaud et on ajoute une pincée de sel. Délicieux et vieux de 2000 ans !",
+      "apicius":"Apicius était le grand gourmet de la Rome antique ! Il dépensait toute sa fortune en banquets. Son livre De Re Coquinaria — l'art culinaire — contient plus de 400 recettes. C'est l'un des rares livres de cuisine antique conservé jusqu'à aujourd'hui !",
+      "sel":"C'est le grand secret du sucré-salé ! Apicius avait découvert que le sel renforce les saveurs sucrées. C'est exactement comme le caramel au beurre salé qu'on adore aujourd'hui !",
+      "triclinium":"Un triclinium, c'est la salle à manger des Romains riches ! ️ Trois grands divans en U autour d'une table basse. Les Romains mangeaient allongés, appuyés sur le coude, sans fourchette — avec les doigts !",
+      "dattes":"Les dattes venaient d'Afrique du Nord et du Moyen-Orient ! Les marchands les transportaient par bateau jusqu'aux ports romains. Rome importait des aliments de partout grâce à son immense empire.",
+      "banquet":"Un banquet romain, c'était une grande fête de nourriture ! ️ Plusieurs services : les entrées, le plat principal, puis la mensa secunda — la deuxième table — avec les dulcia domestica et autres douceurs !"
+    },
+    quiz:[
+      {q:"Comment s'appelle le livre de recettes d'Apicius ?",r:["Dulcia romana","Mensa secunda","De Re Coquinaria","Triclinium magnus"],b:2},
+      {q:"Que signifie Dulcia domestica ?",r:["Dattes romaines","Douceurs de la maison","Fruits du jardin","Friandises impériales"],b:1},
+      {q:"Pourquoi Apicius est-il célèbre ?",r:["Il était général","Il était architecte","Il était poète","Grand gourmet aux banquets extraordinaires"],b:3},
+      {q:"D'où venaient les dattes à Rome ?",r:["D'Espagne","De Grande-Bretagne","De Chine","D'Afrique du Nord et du Moyen-Orient"],b:3},
+      {q:"Comment s'appelait le dernier service du repas romain ?",r:["Prima mensa","Triclinium","Dulcia","Mensa secunda"],b:3},
+      {q:"Que signifie datte en grec ?",r:["Fruit doux","Soleil","Doigt","Miel"],b:2},
+      {q:"Quelle saveur surprenante Apicius ajoute-t-il ?",r:["Du sucre","De la cannelle","Du poivre","Du sel"],b:3},
+      {q:"Comment mangeaient les Romains aux banquets ?",r:["Debout","Accroupis","Assis sur des chaises","Allongés sur des divans"],b:3},
+      {q:"Que signifie De Re Coquinaria ?",r:["Les douceurs de Rome","La cuisine des empereurs","Le livre des banquets","De l'art culinaire"],b:3},
+      {q:"Qu'est-ce qu'un triclinium ?",r:["Un couteau romain","Un plat en argent","Un marché alimentaire","Une salle à manger avec trois divans"],b:3}
+    ],
+    dictee:{
+      1:{titre:"Niveau CE1",phrases:["Les Romains aimaient les dattes.","Ils les remplissaient de noix et les trempaient dans du miel.","Ces petites douceurs étaient très sucrées.","Tout le monde les adorait."]},
+      2:{titre:"Niveau CE2-CM1",phrases:["À Rome, les cuisiniers préparaient des friandises avec des dattes et du miel.","Ils garnissaient chaque datte d'un morceau de noix et les caramélisaient.","Ces douceurs étaient servies à la fin des grands repas."]},
+      3:{titre:"Niveau CM1-CM2",phrases:["Il y a deux mille ans, les cuisiniers romains préparaient des friandises raffinées.","Ils dénoyautaient de belles dattes moelleuses, les garnissaient de cerneaux de noix et les plongeaient dans du miel chaud.","Une légère pincée de sel relevait leur saveur sucrée.","Ces douceurs étaient servies lors des grands banquets."]}
+    },
+    guide:[
+      {t:"Les ingrédients",e:"Ouvre ton livre à la page des Dulcia domestica et rassemble tous les ingrédients indiqués ! \n\nPrêt ? On commence !"},
+      {t:"Dénoyaute les dattes",e:"Ouvre chaque datte en deux.\n\nRetire délicatement le noyau.\nDemande de l'aide à un adulte !"},
+      {t:"Garnis les dattes",e:"Glisse une noix dans chaque datte.\n\nReferme légèrement la datte.\nDispose-les dans une casserole."},
+      {t:"Chauffe le miel",e:"Verse le miel sur les dattes.\n\nChauffe à feu doux 3-4 minutes.\nLe miel va caraméliser !"},
+      {t:"Le secret d'Apicius",e:"Ajoute une toute petite pincée de sel !\n\nC'est le secret sucré-salé d'Apicius.\nMélange doucement."},
+      {t:"Régale-toi !",e:"Les dulcia domestica sont prêts ! \n\nLaisse refroidir 5 minutes.\nSers sur une belle assiette.\nTu pâtisses comme Apicius il y a 2000 ans !"}
+    ],
+  },
+  faludhaj:{
+    titre:'Faludhaj 🌙', sous:'Pudding doré • Bagdad abbasside • VIIIe–Xe s.',
+    questions:[
+      {t:"🏺 C'est quoi le faludhaj ?",q:"C'est quoi le faludhaj ?"},
+      {t:"🔬 Pourquoi il devient solide ?",q:"Pourquoi le faludhaj devient solide ?"},
+      {t:"👑 C'est quoi un Calife ?",q:"C'est quoi un Calife de Bagdad ?"},
+      {t:"🌸 C'est quoi le safran ?",q:"C'est quoi le safran ?"},
+      {t:"🌹 C'est quoi l'eau de rose ?",q:"C'est quoi l'eau de rose ?"},
+      {t:"🏙️ C'était comment Bagdad au Xe siècle ?",q:"C'était comment Bagdad au Xe siècle ?"}
+    ],
+    rep:{
+      "faludhaj":"Le faludhaj, c'est le dessert des rois de Bagdad ! Un pudding doré fait avec de l'amidon, du miel et du beurre clarifié, parfumé à l'eau de rose et au safran, décoré de pistaches vertes. Les Califes abbassides l'adoraient il y a plus de 1000 ans !",
+      "solide":"Super question ! Le faludhaj devient solide grâce à l'amidon. Quand on le chauffe, ses grains gonflent et forment un réseau qui retient l'eau. En refroidissant, ce réseau se solidifie — exactement comme la maïzena aujourd'hui !",
+      "calife":"Un Calife, c'est le chef suprême du monde islamique ! À Bagdad, les Califes abbassides comme Haroun al-Rachid — le héros des Mille et Une Nuits — organisaient des banquets fabuleux dans des palais dorés.",
+      "safran":"Le safran, c'est l'épice la plus précieuse du monde ! Il faut cueillir à la main les pistils de 150 000 fleurs pour obtenir 1 kg de safran. Il donne au faludhaj sa belle couleur dorée et son parfum unique.",
+      "rose":"L'eau de rose, c'est de l'eau parfumée aux pétales de roses ! On distille des milliers de pétales. Dans le faludhaj, quelques gouttes suffisent pour lui donner un parfum extraordinaire.",
+      "bagdad":"Bagdad au Xe siècle, c'était la plus grande ville du monde ! ️ Peut-être un million d'habitants. C'était le centre du savoir mondial — bibliothèques géantes, mathématiques, médecine, astronomie, épices et soies du monde entier !"
+    },
+    quiz:[
+      {q:"Dans quelle ville est né le faludhaj ?",r:["Le Caire","Damas","Istanbul","Bagdad"],b:3},
+      {q:"Comment s'appelle le livre qui contient la recette ?",r:["De Re Coquinaria","Le Pâtissier royal","Kitab al-Tabikh","Le Livre des mille saveurs"],b:2},
+      {q:"De quelle langue vient le mot faludhaj ?",r:["De l'arabe","De l'hébreu","Du turc","Du persan"],b:3},
+      {q:"Quelle épice donne la couleur dorée ?",r:["La cannelle","Le poivre","Le curcuma","Le safran"],b:3},
+      {q:"Combien de fleurs pour 1 kg de safran ?",r:["1 000","10 000","1 000 000","150 000"],b:3},
+      {q:"Quels sont les ingrédients principaux ?",r:["Farine et œufs","Riz et lait","Semoule et dattes","Amidon, miel et beurre clarifié"],b:3},
+      {q:"Comment savoir que l'amidon est cuit ?",r:["Il devient rouge","Il colle au fond","Il sent le caramel","Il devient épais et translucide"],b:3},
+      {q:"Combien de temps infuser le safran ?",r:["5 minutes","1 heure","1 nuit","20 minutes"],b:3},
+      {q:"Quelle garniture décore le faludhaj ?",r:["Amandes","Dattes","Raisins secs","Pistaches concassées"],b:3},
+      {q:"Bagdad au Xe siècle était...",r:["Une ville de pêcheurs","Une ville en ruines","Une petite ville","La plus grande ville du monde"],b:3}
+    ],
+    dictee:{
+      1:{titre:"Niveau CE1",phrases:["Le Calife aimait les bons desserts.","Son cuisinier préparait un pudding doré et parfumé.","Il le décorait avec de belles pistaches vertes.","Tout le palais de Bagdad sentait bon."]},
+      2:{titre:"Niveau CE2-CM1",phrases:["À Bagdad, les Califes organisaient de grands banquets.","Leur dessert préféré était un pudding doré au safran et aux pistaches.","Les cuisiniers le préparaient avec beaucoup de soin."]},
+      3:{titre:"Niveau CM1-CM2",phrases:["Il y a plus de mille ans, dans les palais dorés de Bagdad, les cuisiniers préparaient des desserts extraordinaires.","Ils mélangeaient de l'amidon, du miel et du beurre fondu pour obtenir un pudding lisse et parfumé.","Quelques filaments de safran lui donnaient sa belle couleur dorée.","Ses pistaches concassées le rendaient encore plus savoureux."]}
+    },
+    guide:[
+      {t:"Les ingrédients",e:"Ouvre ton livre à la page du Faludhaj et rassemble tous les ingrédients indiqués ! \n\nPrêt ? On commence !"},
+      {t:"Infuse le safran",e:"Mets une pincée de safran dans 2 c.s. d'eau tiède.\n\nLaisse infuser 20 minutes.\nL'eau va devenir dorée — c'est magique !"},
+      {t:"Mélange l'amidon",e:"Dilue l'amidon dans l'eau froide.\n\nMélange bien pour éviter les grumeaux.\nIl faut que ce soit bien lisse !"},
+      {t:"Chauffe en mélangeant",e:"Verse dans une casserole à fond épais.\n\nChauffe à feu moyen en mélangeant sans arrêt.\nTu vas voir la préparation s'épaissir !"},
+      {t:"Ajoute miel et beurre",e:"Quand c'est épais et translucide :\n\nAjoute le miel et le beurre clarifié.\nAjoute l'eau safranée et l'eau de rose.\nMélange bien."},
+      {t:"Verse dans les bols",e:"Verse dans de petits bols.\n\nLaisse refroidir à température ambiante.\nMets au réfrigérateur 30 minutes."},
+      {t:"Décore et sers !",e:"Le faludhaj est prêt ! \n\nParsème de pistaches vertes concassées.\nSers bien frais.\nTu pâtisses comme les Califes de Bagdad !"}
+    ],
+  }
+};
+
+let currentId=null, qIdx=0, qScore=0, qDone=false, thinking=false;
+let dicteeNiveau=1, dicteeEnCours=false;
+let guideEtape=0;
+let musiqueOn=false;
+let currentAudio=null;
+let maleVoice=null;
+
+// ══ VOIX ══
+(function initVoice(){
+  if(!window.speechSynthesis)return;
+  const find=()=>{
+    const vs=window.speechSynthesis.getVoices();
+    if(!vs||vs.length===0)return;
+    // Priorité 1 : voix explicitement masculines françaises (macOS/iOS)
+    const explicitement=vs.find(v=>/thomas|nicolas|pierre|bruno|jean|paul|henri/i.test(v.name)&&v.lang.startsWith('fr'));
+    if(explicitement){maleVoice=explicitement;return;}
+    // Priorité 2 : voix Google fr-FR index 1 (souvent masculine sur Android)
+    const frVoices=vs.filter(v=>v.lang==='fr-FR');
+    // Sur Android, "Google français" index 1 est parfois masculine
+    const googleMale=frVoices.find(v=>/google/i.test(v.name)&&/male|man|homme/i.test(v.name));
+    if(googleMale){maleVoice=googleMale;return;}
+    // Priorité 3 : on prend la 2e voix fr-FR si elle existe (souvent différente)
+    if(frVoices.length>1){maleVoice=frVoices[1];return;}
+    // Priorité 4 : n'importe quelle voix fr-FR, on forcera le pitch bas
+    if(frVoices.length>0){maleVoice=frVoices[0];return;}
+    // Fallback : première voix française
+    maleVoice=vs.find(v=>v.lang.startsWith('fr'))||null;
+  };
+  find();
+  window.speechSynthesis.onvoiceschanged=find;
+  // Sur Android Chrome les voix chargent en asynchrone, on retente
+  setTimeout(find,500);
+  setTimeout(find,1500);
+})();
+
+function speak(text,btn){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/\n/g,' ').replace(/•/g,''));
+  u.lang='fr-FR';
+  u.rate=0.85;
+  u.pitch=0.75; // pitch bas = voix masculine, même si la voix de base est féminine
+  if(maleVoice)u.voice=maleVoice;
+  if(btn){btn.textContent='⏸ En cours…';btn.disabled=true;}
+  u.onend=()=>{if(btn){btn.textContent='🔊 Écouter';btn.disabled=false;}};
+  u.onerror=()=>{if(btn){btn.textContent='🔊 Écouter';btn.disabled=false;}};
+  window.speechSynthesis.speak(u);
+}
+
+// ══ OUVRIR RECETTE ══
+
+// ══ RESSOURCES ENSEIGNANT ══
+const ENS_DATA = {
+  savillum: { fiche:'s-fiche-savillum', livret:'s-livret-savillum', seq:'s-sequence-savillum', dispo:true },
+  dulcia: { fiche:'s-fiche-dulcia', livret:'s-livret-dulcia', seq:'s-sequence-dulcia', dispo:true },
+  faludhaj: { fiche:'s-fiche-faludhaj', livret:'s-livret-faludhaj', seq:'s-sequence-faludhaj', dispo:true }
+};
+function renderEns(id){
+  const zone=document.getElementById('ens-recette');
+  if(!zone){return;}
+  const d=ENS_DATA[id];
+  if(!d||!d.dispo){zone.style.display='none';zone.innerHTML='';return;}
+  zone.style.display='block';
+  zone.innerHTML=`
+    <div style="background:#5C3317;border-radius:14px;padding:0;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.25);">
+      <div style="background:#5C3317;padding:12px 16px;border-bottom:2px solid #C49A6C;">
+        <p style="font-weight:bold;color:#E8C99A;font-size:1rem;margin:0;">📥 Ressources enseignant·e</p>
+        <p style="color:#C49A6C;font-size:0.75rem;margin:4px 0 0;">Espace réservé aux enseignants et parents éducateurs</p>
+      </div>
+      <div style="padding:12px;background:#7B4A2A;">
+        <div style="background:white;border-radius:10px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:1.6rem;">📄</span><div style="flex:1;"><h4 style="margin:0;color:#5C3317;font-size:0.9rem;">Fiche de préparation enseignant·e</h4><p style="margin:2px 0 0;font-size:0.75rem;color:#555;">Période 1 — Antiquité</p></div></div>
+          <button onclick="dlFiche('${id}')" style="margin-top:8px;background:#5C3317;color:white;border:none;border-radius:10px;padding:8px;font-size:0.85rem;cursor:pointer;width:100%;font-weight:bold;">⬇️ Télécharger la fiche (PDF)</button>
+          <button onclick="show('${d.fiche}')" style="margin-top:6px;background:transparent;color:#5C3317;border:1px solid #5C3317;border-radius:10px;padding:6px;font-size:0.8rem;cursor:pointer;width:100%;">📖 Consulter en ligne</button>
+        </div>
+        <div style="background:white;border-radius:10px;padding:12px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:1.6rem;">📚</span><div style="flex:1;"><h4 style="margin:0;color:#5C3317;font-size:0.9rem;">Livret pédagogique complet</h4><p style="margin:2px 0 0;font-size:0.75rem;color:#555;">8 activités par recette</p></div></div>
+          <button onclick="dlLivret('${id}')" style="margin-top:8px;background:#5C3317;color:white;border:none;border-radius:10px;padding:8px;font-size:0.85rem;cursor:pointer;width:100%;font-weight:bold;">⬇️ Télécharger le livret (PDF)</button>
+          <button onclick="show('${d.livret}')" style="margin-top:6px;background:transparent;color:#5C3317;border:1px solid #5C3317;border-radius:10px;padding:6px;font-size:0.8rem;cursor:pointer;width:100%;">📖 Consulter en ligne</button>
+        </div>
+        <div style="background:white;border-radius:10px;padding:12px;">
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:1.6rem;">🗂️</span><div style="flex:1;"><h4 style="margin:0;color:#5C3317;font-size:0.9rem;">Séquence pédagogique complète</h4><p style="margin:2px 0 0;font-size:0.75rem;color:#555;">4 séances · objectifs · évaluation</p></div></div>
+          <button onclick="dlSequence('${id}')" style="margin-top:8px;background:#5C3317;color:white;border:none;border-radius:10px;padding:8px;font-size:0.85rem;cursor:pointer;width:100%;font-weight:bold;">⬇️ Télécharger la séquence (PDF)</button>
+          <button onclick="show('${d.seq}')" style="margin-top:6px;background:transparent;color:#5C3317;border:1px solid #5C3317;border-radius:10px;padding:6px;font-size:0.8rem;cursor:pointer;width:100%;">📖 Consulter en ligne</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openRecette(id){
+  currentId=id; qIdx=0; qScore=0; qDone=false; thinking=false;
+  dicteeNiveau=1; dicteeEnCours=false; guideEtape=0; musiqueOn=false;
+  if(currentAudio){currentAudio.pause();currentAudio=null;}
+  renderEns(id);
+  const r=DATA[id];
+  document.getElementById('rec-titre').textContent=r.titre;
+  document.getElementById('rec-sous').textContent=r.sous;
+  const qb=document.getElementById('quick-btns'); qb.innerHTML='';
+  r.questions.forEach(q=>{const b=document.createElement('button');b.className='qbtn';b.textContent=q.t;b.onclick=()=>sendTo(q.q);qb.appendChild(b);});
+  document.getElementById('chat-zone').innerHTML='';
+  renderQuiz(); renderDictee(); renderGuide(); renderPAL();
+  const mb=document.getElementById('musique-btn');
+  if(mb){mb.textContent='🎵 Écouter la musique d\'époque';}
+  const pz=document.getElementById('player-zone'); if(pz)pz.innerHTML='';
+  show('recette');
+}
+
+// ══ CHAT ══
+function addBubble(role,text){
+  const z=document.getElementById('chat-zone');
+  const d=document.createElement('div');
+  d.className='bu '+(role==='user'?'u':'c');
+  d.textContent=text;
+  if(role==='chef'){const btn=document.createElement('button');btn.className='listen';btn.textContent='🔊 Écouter';btn.onclick=()=>speak(text,btn);d.appendChild(btn);}
+  z.appendChild(d); d.scrollIntoView({behavior:'smooth',block:'end'});
+}
+function showDots(){const z=document.getElementById('chat-zone');const d=document.createElement('div');d.className='dots-w';d.id='thedots';d.innerHTML='<span class="dot"></span><span class="dot"></span><span class="dot"></span>';z.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});}
+function hideDots(){const d=document.getElementById('thedots');if(d)d.remove();}
+function findKey(text){const n=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ');const rep=DATA[currentId].rep;return Object.keys(rep).find(k=>n.includes(k));}
+async function sendTo(text){
+  if(thinking||!currentId)return; thinking=true;
+  addBubble('user',text);
+  const key=findKey(text);
+  if(key){showDots();await new Promise(r=>setTimeout(r,700));hideDots();addBubble('chef',DATA[currentId].rep[key]);thinking=false;return;}
+  showDots();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:250,system:'Tu es Petit Chef Vincent, guide pâtissier pour enfants de 7-10 ans. Réponds en 2-3 phrases avec des émojis.',messages:[{role:'user',content:text}]})});
+    const data=await res.json();hideDots();addBubble('chef',data.content?.[0]?.text||'Oups ! Réessaie 😊');
+  }catch(e){hideDots();addBubble('chef','Je suis momentanément indisponible. Réessaie ! 🍰');}
+  thinking=false;
+}
+function sendMsg(){const inp=document.getElementById('userInput');const t=inp.value.trim();if(!t)return;inp.value='';sendTo(t);}
+
+// ══ QUIZ ══
+function renderQuiz(){
+  const z=document.getElementById('quiz-zone'); if(!z||!currentId)return;
+  const qs=DATA[currentId].quiz;
+  if(qDone){
+    const msg=qScore>=9?'🏆 Parfait !':qScore>=7?'🌟 Excellent !':qScore>=5?'👍 Bien joué !':'📚 Relis la recette !';
+    z.innerHTML=`<div class="score-wrap"><div style="font-size:2rem">${qScore>=7?'🏆':'📚'}</div><div class="score-num">${qScore}/10</div><div class="score-msg">${msg}</div><button class="restart" onclick="qIdx=0;qScore=0;qDone=false;renderQuiz()">🔄 Recommencer</button></div>`;
+    return;
+  }
+  const q=qs[qIdx];
+  z.innerHTML=`<div class="qprog">Question ${qIdx+1} / 10</div><div class="qq">${q.q}</div>`+q.r.map((r,i)=>`<button class="rep" onclick="answerQ(${i})">${String.fromCharCode(65+i)}. ${r}</button>`).join('');
+}
+function lireQuestion(){
+  if(!window.speechSynthesis||!currentId)return;
+  const q=DATA[currentId].quiz[qIdx];
+  const texte=q.q+'. '+q.r.map((r,i)=>String.fromCharCode(65+i)+'. '+r).join('. ');
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(texte);
+  u.lang='fr-FR';u.rate=0.85;u.pitch=0.75;
+  if(maleVoice)u.voice=maleVoice;
+  window.speechSynthesis.speak(u);
+}
+
+function answerQ(idx){
+  const q=DATA[currentId].quiz[qIdx];
+  document.querySelectorAll('#quiz-zone .rep').forEach((b,i)=>{b.disabled=true;if(i===q.b)b.classList.add('ok');else if(i===idx)b.classList.add('ko');});
+  if(idx===q.b)qScore++;
+  setTimeout(()=>{qIdx++;if(qIdx>=10){qDone=true;saveQuizScore(currentId,qScore);if(qScore>=7)setTimeout(()=>ouvrirJeu(currentId),1500);}renderQuiz();},1100);
+}
+
+// ══ DICTÉE ══
+function renderDictee(){
+  const nz=document.getElementById('dictee-niveaux-zone');
+  const z=document.getElementById('dictee-zone');
+  if(!nz||!z||!currentId)return;
+  nz.innerHTML=['CE1','CE2-CM1','CM1-CM2'].map((l,i)=>`<button class="niv-btn ${dicteeNiveau===i+1?'on':''}" onclick="setNiv(${i+1},this)">${l}</button>`).join('');
+  const d=DATA[currentId].dictee[dicteeNiveau];
+  z.innerHTML=`<div style="font-size:0.78rem;color:#C49A6C;margin-bottom:8px">${d.titre}</div>
+    <div style="background:#FDF6EC;border-radius:10px;padding:10px;font-style:italic;font-size:0.88rem;color:#3E2008;margin-bottom:10px" id="dictee-txt">Appuie sur Lire tout pour entendre la dictée !</div>
+    <button class="play-btn" onclick="lireTout()">▶️ Lire toute la dictée</button>
+    ${d.phrases.map((p,i)=>`<button class="phrase-btn" onclick="lirePhrase('${p.replace(/'/g,"\\'")}',${i})">▶️ Phrase ${i+1}</button>`).join('')}
+    <button class="stop-btn" onclick="stopDictee()">⏹ Arrêter</button>
+    <button onclick="voirCorrige()" style="display:block;width:100%;background:#FDF6EC;border:2px solid #C49A6C;color:#6B3A2A;border-radius:12px;padding:10px;font-family:inherit;font-size:0.85rem;cursor:pointer;margin-top:8px">📋 Voir le corrigé</button>
+    <div id="corrige-zone" style="display:none;margin-top:10px;background:#f5ffe8;border:2px solid #4CAF50;border-radius:12px;padding:12px"></div>`;
+}
+function setNiv(n,btn){dicteeNiveau=n;saveDicteeNiveau(currentId,n);document.querySelectorAll('.niv-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderDictee();}
+function lirePhrase(texte,idx){
+  if(!window.speechSynthesis)return;
+  stopDictee(); dicteeEnCours=true;
+  const t=document.getElementById('dictee-txt');
+  if(t)t.textContent='📝 '+texte;
+  const u=new SpeechSynthesisUtterance(texte);
+  u.lang='fr-FR';u.rate=0.78;u.pitch=0.75;
+  if(maleVoice)u.voice=maleVoice;
+  window.speechSynthesis.speak(u);
+}
+async function lireTout(){
+  if(!window.speechSynthesis)return;
+  stopDictee(); dicteeEnCours=true;
+  const d=DATA[currentId].dictee[dicteeNiveau];
+  const t=document.getElementById('dictee-txt');
+  for(let i=0;i<d.phrases.length;i++){
+    if(!dicteeEnCours)break;
+    if(t)t.textContent='📝 '+d.phrases[i];
+    await new Promise(res=>{const u=new SpeechSynthesisUtterance(d.phrases[i]);u.lang='fr-FR';u.rate=0.78;u.pitch=0.75;if(maleVoice)u.voice=maleVoice;u.onend=res;u.onerror=res;window.speechSynthesis.speak(u);});
+    await new Promise(r=>setTimeout(r,1500));
+  }
+  if(t&&dicteeEnCours)t.textContent='✅ Dictée terminée !';
+  dicteeEnCours=false;
+}
+function stopDictee(){dicteeEnCours=false;window.speechSynthesis&&window.speechSynthesis.cancel();}
+
+function voirCorrige(){
+  const zone = document.getElementById('corrige-zone');
+  if(!zone||!currentId)return;
+  if(zone.style.display==='block'){zone.style.display='none';return;}
+  const d = DATA[currentId].dictee[dicteeNiveau];
+  const texte = d.phrases.join(' ');
+  // Mettre en évidence les mots difficiles
+  const motsDifficiles = ['fromage','antique','romaine','parfumé','caramélisent','faludhaj','abbasside','extraordinaires','filaments','pistaches','safran','translucide','domestica','banquets','culinaire','triclinium'];
+  let html = texte;
+  motsDifficiles.forEach(mot => {
+    const re = new RegExp('(' + mot + ')', 'gi');
+    html = html.replace(re, '<span style="background:#FFE082;border-radius:3px;padding:0 2px;font-weight:bold">$1</span>');
+  });
+  zone.innerHTML = '<div style="font-size:0.78rem;font-weight:bold;color:#2E7D32;margin-bottom:8px">✅ Corrigé — ' + d.titre + '</div><div style="font-size:0.88rem;color:#1B5E20;line-height:1.8">' + html + '</div>';
+  zone.style.display='block';
+}
+
+// ══ MODE GUIDÉ ══
+function renderGuide(){
+  const z=document.getElementById('guide-zone'); if(!z||!currentId)return;
+  const etapes=DATA[currentId].guide;
+  if(guideEtape>=etapes.length){
+    z.innerHTML=`<div style="text-align:center;padding:8px"><div style="font-size:2rem">🎉</div><p style="font-size:1rem;font-weight:bold;color:#3E2008;margin:8px 0">Bravo chef !</p><button class="restart" onclick="guideEtape=0;renderGuide()">🔄 Recommencer</button></div>`;
+    return;
+  }
+  const e=etapes[guideEtape];
+  const total=etapes.length;
+  const dots=etapes.map((_,i)=>`<div class="gdot ${i<guideEtape?'done':i===guideEtape?'active':''}"></div>`).join('');
+  z.innerHTML=`<div class="guide-prog">${dots}</div><div class="guide-num">Étape ${guideEtape+1} / ${total} — ${e.t}</div><div class="guide-txt">${e.e}</div>${guideEtape>0?`<button class="guide-prev" onclick="guideEtape--;renderGuide()">← Étape précédente</button>`:''}<button class="guide-next" onclick="speak(DATA[currentId].guide[guideEtape].e.replace(/\\n/g,' '),null);guideEtape++;renderGuide()">${guideEtape<total-1?'Étape suivante →':'🎉 Terminer !'}</button>`;
+}
+
+// ══ MUSIQUE ══
+function toggleMusique(){
+  const btn=document.getElementById('musique-btn');
+  const zone=document.getElementById('player-zone');
+  if(musiqueOn){
+    if(currentAudio){currentAudio.pause();currentAudio=null;}
+    musiqueOn=false;
+    if(btn)btn.textContent='🎵 Écouter la musique d\'époque';
+    if(zone)zone.innerHTML='';
+  }else{
+    const m=DATA[currentId]?.musique;
+    if(!m)return;
+    currentAudio=new Audio('data:audio/wav;base64,'+m);
+    currentAudio.loop=true; currentAudio.volume=0.5;
+    currentAudio.play();
+    musiqueOn=true;
+    if(btn)btn.textContent='⏹ Arrêter la musique';
+    if(zone)zone.innerHTML='<p style="font-size:0.8rem;color:#6B3A2A;font-style:italic;margin-top:6px">🎶 Mélodie d\'époque en cours...</p>';
+  }
+}
+
+// ══ FRISE ══
+function detecterPeriode(el){
+  const ratio=el.scrollLeft/(el.scrollWidth-el.clientWidth+1);
+  let p='antiquite';
+  if(ratio>0.74)p='xix';
+  else if(ratio>0.49)p='modernes';
+  else if(ratio>0.24)p='moyen';
+  document.querySelectorAll('.encart-periode').forEach(e=>e.classList.remove('visible'));
+  const enc=document.getElementById('encart-'+p);
+  if(enc)enc.classList.add('visible');
+}
+
+// ══ CARNET ══
+function loadCarnet(){try{return JSON.parse(localStorage.getItem('carnet')||'{}');}catch(e){return{};}}
+function saveCarnet(d){try{localStorage.setItem('carnet',JSON.stringify(d));}catch(e){}}
+function saveQuizScore(id,score){const c=loadCarnet();if(!c[id])c[id]={};if(score>(c[id].quiz||0))c[id].quiz=score;saveCarnet(c);}
+function saveDicteeNiveau(id,niv){const c=loadCarnet();if(!c[id])c[id]={};c[id].dictee=['CE1','CE2-CM1','CM1-CM2'][niv-1];saveCarnet(c);}
+function toggleCuisinee(id){const c=loadCarnet();if(!c[id])c[id]={};c[id].cuisinee=!c[id].cuisinee;saveCarnet(c);renderCarnet();}
+function renderCarnet(){
+  const liste=document.getElementById('carnet-liste'); if(!liste)return;
+  const c=loadCarnet();
+  const ids=['savillum','dulcia','faludhaj'];
+  const noms={savillum:'🏛️ Savillum',dulcia:'🏺 Dulcia domestica',faludhaj:'🌙 Faludhaj'};
+  let html='';
+  ids.forEach(id=>{
+    const done=c[id]?.cuisinee||false;
+    const score=c[id]?.quiz||null;
+    const dictee=c[id]?.dictee||null;
+    html+=`<div class="carnet-recette"><h3 style="font-size:0.95rem;color:#3E2008;margin-bottom:8px">${noms[id]}</h3>
+      <div class="carnet-row"><span>🍳 Recette réalisée</span><div class="carnet-check ${done?'done':''}" onclick="toggleCuisinee('${id}')">${done?'✓':''}</div></div>
+      <div class="carnet-row"><span>🎯 Meilleur score quiz</span><span style="font-weight:bold;color:#3E2008">${score!==null?score+'/10':'—'}</span></div>
+      <div class="carnet-row"><span>📝 Dictée réalisée</span><span style="font-weight:bold;color:#3E2008">${dictee?'✅':'—'}</span></div>
+    </div>`;
+  });
+  if(!html)html=`<div style="text-align:center;padding:20px;color:#C49A6C"><div style="font-size:2.5rem;margin-bottom:10px">📔</div><p style="font-size:0.95rem;font-weight:bold;color:#3E2008;margin-bottom:8px">Ton carnet est vide !</p><p style="font-size:0.85rem;color:#6B3A2A;line-height:1.6">🍳 Coche les recettes cuisinées<br>🎯 Termine un quiz<br>📝 Fais une dictée</p></div>`;
+  liste.innerHTML=html;
+}
+function resetCarnet(){if(confirm('Effacer tout le carnet ?')){try{localStorage.removeItem('carnet');}catch(e){}renderCarnet();}}
+
+
+// ══ POUR ALLER PLUS LOIN ══
+const PAL = {
+  savillum: [
+    {emoji:'🎭', titre:'Virgile et le savillum', texte:'Virgile était le plus grand poète de Rome. Il écrivit l\'Énéide, une épopée — c\'est-à-dire un très long poème qui raconte les aventures d\'un héros — de 10 000 vers ! Un vers, c\'est une ligne de poème qui suit un rythme précis, comme une musique faite avec des mots. Dans la Rome antique, les poètes étaient invités aux banquets des riches. On imagine très bien Virgile déguster un savillum au miel en récitant ses vers... 🎭'},
+    {emoji:'🏟️', titre:'Une journée de gladiateur', texte:'️ Les gladiateurs s\'entraînaient dans des écoles spéciales appelées ludus. Ils mangeaient beaucoup de légumes et de céréales pour être forts. Et le savillum aurait été pour eux un allié parfait ! 🐑 Le fromage de brebis apporte des protéines pour les muscles, le miel donne de l\'énergie rapide avant l\'effort, et les œufs nourrissent en profondeur. Dans la Rome antique, bien manger, c\'était déjà performer ! Dans l\'arène, la foule pouvait décider de leur sort en levant ou baissant le pouce. Un gladiateur victorieux devenait une vraie célébrité à Rome ! ⚔️'},
+    {emoji:'👑', titre:'La religion et la cuisine dans la Rome antique', texte:'️ Dans la Rome antique, la cuisine et la religion étaient profondément liées. Le savillum n\'était pas seulement un dessert : il était aussi offert aux dieux lors des cérémonies religieuses. On déposait une part du gâteau sur l\'autel de Vesta, déesse du foyer, pour s\'attirer sa protection. 🕯️ Le miel était considéré comme un aliment sacré, un don des dieux aux hommes. Les abeilles, elles, étaient vues comme des messagères entre le monde des vivants et celui des dieux. Cuisiner avec du miel, c\'était donc aussi un acte de piété — c\'est-à-dire un geste de respect et de dévotion envers les dieux. 🌿'}
+  ],
+  dulcia: [
+    {emoji:'⛓️', titre:'Esclaves et cuisiniers à Rome', texte:'️ Dans la Rome antique, c\'étaient souvent des esclaves qui cuisinaient dans les grandes maisons. Mais attention : un esclave cuisinier talentueux n\'était pas n\'importe qui ! Il pouvait valoir une véritable fortune — parfois le prix d\'une maison entière. Les Romains riches se disputaient les meilleurs cuisiniers comme on se dispute aujourd\'hui les grands chefs étoilés. 🍳 Certains esclaves très habiles pouvaient, avec le temps, obtenir leur liberté et ouvrir leur propre échoppe. La cuisine était donc, à Rome, bien plus qu\'un simple travail : c\'était un art, un statut, et parfois même un chemin vers la liberté. ✨'},
+    {emoji:'🌴', titre:'Les dattes — un fruit sacré depuis la nuit des temps', texte:'La datte est l\'un des fruits les plus anciens cultivés par l\'homme — depuis plus de 5 000 ans ! Dans la Bible, le palmier-dattier est le symbole de la victoire et de la prospérité. Dans l\'Égypte ancienne, les dattes étaient offertes aux dieux et déposées dans les tombeaux des pharaons pour nourrir les morts dans l\'au-delà. 🌟 À Rome, elles arrivaient d\'Afrique du Nord et du Moyen-Orient comme un produit précieux. Les soldats romains en emportaient dans leurs rations car elles sont très caloriques et se conservent longtemps sans se gâter. Un fruit qui a nourri des pharaons, des soldats et des Califes — et que tu viens de transformer en dulcia domestica ! 🐫'},
+    {emoji:'🍯🧂', titre:'Le sucré-salé, une invention romaine ?', texte:'Tu trouves que mélanger du sucre et du sel, c\'est une idée moderne ? Les Romains le faisaient déjà il y a 2 000 ans ! Dans les dulcia domestica, on ajoute une pincée de sel sur les dattes au miel — exactement comme on fait aujourd\'hui avec le caramel au beurre salé ou le chocolat noir à la fleur de sel. 🧂 Les Romains adoraient jouer avec les contrastes de saveurs : sucré, salé, aigre, amer. Apicius lui-même utilisait du garum — une sauce de poisson très salée — dans ses desserts ! Ce goût du sucré-salé est donc un héritage direct de la cuisine romaine, transmis de génération en génération jusqu\'à nos assiettes d\'aujourd\'hui. Pas si moderne que ça, finalement ! 😄'}
+  ],
+  faludhaj: [
+    {emoji:'🐘', titre:'Haroun al-Rachid et Charlemagne — deux empereurs se rencontrent', texte:'Le Calife qui dégustait le faludhaj vivait à la même époque que Charlemagne. En l\'an 800, les deux souverains échangèrent des ambassades. Haroun al-Rachid envoya à Charlemagne des parfums d\'Orient, une horloge à eau et un éléphant vivant nommé Abul-Abbas — un cadeau extraordinaire pour l\'époque ! Ces échanges montrent que l\'Europe et le monde arabe se connaissaient, se respectaient et commerçaient ensemble. Le faludhaj que tu viens de préparer est né dans ce monde-là, à la croisée de deux grandes civilisations. 🌙'},
+    {emoji:'🛡️', titre:'Les Croisades — quand l\'Europe découvre les épices d\'Orient', texte:'️ À partir du XIe siècle, des milliers de soldats européens partent en Terre Sainte lors des Croisades. Ils reviennent avec quelque chose d\'inattendu : des épices, des parfums et des saveurs inconnues en Europe — dont le safran, l\'eau de rose et les pistaches que tu trouves dans le faludhaj. 🌺 Ces saveurs orientales entrent alors dans les cuisines des seigneurs et des rois européens, et transforment peu à peu toute la pâtisserie du Moyen Âge. Les ports de Venise et de Gênes s\'enrichissent en faisant le commerce de ces épices précieuses. Sans les Croisades, la cuisine européenne n\'aurait jamais connu ces parfums venus de Bagdad ! ⚔️'},
+    {emoji:'🌸', titre:'Le safran — l\'or rouge de la cuisine', texte:'Le safran est l\'épice la plus chère du monde, plus précieux que l\'or ! Pour obtenir 1 gramme de safran, il faut cueillir à la main les pistils de 150 fleurs de crocus, une par une, tôt le matin. C\'est pour ça que le faludhaj était un dessert de luxe réservé aux Califes et aux princes. Aujourd\'hui encore, le safran coûte entre 5 000 et 10 000 euros le kilo ! 💛'}
+  ]
+};
+
+function renderPAL(){
+  const z=document.getElementById('pal-zone');
+  if(!z||!currentId||!PAL[currentId])return;
+  z.innerHTML=PAL[currentId].map((item,i)=>{
+    const emojis=item.emoji.match(/\p{Emoji_Presentation}|\p{Emoji}\uFE0F/gu)||item.emoji.split('');
+    const e1=emojis[0]||'';
+    const e2=emojis[1]||'';
+    return `
+    <div class="pal-item" onclick="togglePAL(this,${i})">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:2rem;flex-shrink:0">${e1}</span>
+        <h4 style="margin:0;flex:1;text-align:center">${item.titre}</h4>
+        <span style="font-size:2rem;flex-shrink:0">${e2}</span>
+      </div>
+      <div class="pal-texte" style="display:none;margin-top:10px;font-size:0.88rem;color:#3E2008;line-height:1.7;border-top:1px solid #C49A6C;padding-top:10px;text-align:center">${item.texte}</div>
+    </div>`;
+  }).join('');
+}
+
+function togglePAL(el, idx){
+  const p=el.querySelector('.pal-texte');
+  const isOpen=p.style.display==='block';
+  // Fermer tous
+  document.querySelectorAll('.pal-texte').forEach(x=>x.style.display='none');
+  document.querySelectorAll('.pal-item h4').forEach(x=>x.style.color='#3E2008');
+  if(!isOpen){
+    p.style.display='block';
+    el.querySelector('h4').style.color='#6B3A2A';
+  }
+}
+
+
+const JEUX = {
+  savillum: {
+    titre: "⚔️ L'Arène des Gladiateurs !",
+    sous: "Tu as prouvé ton savoir — entre dans l'arène !",
+    scenes: ["🏟️","⚔️🛡️","🦁","👑"],
+    adversaires: ["Maximus le Gaulois","Spartacus le Thrace","Le Lion de Rome"],
+    questions: [
+      {q:"Dans quelle ville se trouve le Colisée ?", r:["Athènes","Paris","Rome","Carthage"], b:2, ok:"La foule rugit ! ROME ! ROME ! ROME ! 🏟️", ko:"Aïe ! Le gladiateur t'a touché ! 🗡️"},
+      {q:"Comment appelle-t-on les combats de gladiateurs ?", r:["Les olympiades","Les tournois","Les joutes","Les munera"], b:3, ok:"Excellent ! Tu connais le latin ! La foule t'acclame ! 🎉", ko:"Coup dur ! Un gladiateur romain t'aurait su ça ! 😅"},
+      {q:"Quel empereur romain a construit le Colisée ?", r:["Jules César","Vespasien","Auguste","Néron"], b:1, ok:"VICTOIRE ! Tu es le champion de l'arène ! 🏆", ko:"Presque ! C'est l'Empereur Vespasien, en 72 ap. J.-C. ! 🏛️"}
+    ]
+  },
+  dulcia: {
+    titre: "🍽️ Le Banquet d'Apicius !",
+    sous: "Tu es l'invité d'honneur du plus grand gourmet de Rome !",
+    scenes: ["🏛️","🍷","🎭","👑"],
+    adversaires: ["Le sommelier romain","Le chef cuisinier","Apicius lui-même"],
+    questions: [
+      {q:"Combien de services avait un grand repas romain ?", r:["1","2","3","4"], b:2, ok:"Bravo ! La gustatio, la cena et la mensa secunda ! 🍽️", ko:"Un repas romain avait 3 services — et les dulcia à la fin ! 😋"},
+      {q:"Comment mangeaient les Romains riches ?", r:["Debout","Assis","Allongés sur des divans","Accroupis"], b:2, ok:"Parfait ! Allongés sur des divans, sans fourchette ! 🛋️", ko:"Les Romains mangeaient allongés sur des divans — très confortablement ! 🛋️"},
+      {q:"Que buvait-on lors des banquets romains ?", r:["De l'eau","Du vin mélangé à l'eau","Du lait","De la bière"], b:1, ok:"EXCELLENT ! Tu seras l'invité d'honneur d'Apicius ! 🍷🎉", ko:"Les Romains buvaient du vin mélangé à l'eau — le vin pur était considéré barbare ! 🍷"}
+    ]
+  },
+  faludhaj: {
+    titre: "🌙 Le Banquet du Calife !",
+    sous: "Haroun al-Rachid t'invite dans son palais de Bagdad !",
+    scenes: ["🏰","🌙","✨","👑"],
+    adversaires: ["Le poète de la cour","Le savant astronome","Le Calife Haroun al-Rachid"],
+    questions: [
+      {q:"Comment s'appelait la collection de contes arabes célèbres ?", r:["Les Fables d'Ésope","Les Mille et Une Nuits","Le Livre des rois","Les Contes de Bagdad"], b:1, ok:"Scheherazade te sourit ! Les Mille et Une Nuits ! 🌙✨", ko:"C'était Les Mille et Une Nuits — Sinbad, Ali Baba, Aladdin... 🌙"},
+      {q:"Quelle était la capitale de l'empire abbasside ?", r:["Damas","Le Caire","Bagdad","Médine"], b:2, ok:"Excellent voyageur ! Bagdad, la reine des cités ! 🏙️", ko:"C'était Bagdad — la plus grande ville du monde au IXe siècle ! 🏙️"},
+      {q:"Que signifie 'calife' en arabe ?", r:["Roi des rois","Successeur ou représentant","Maître du monde","Élu de Dieu"], b:1, ok:"SUBLIME ! Le Calife t'offre le meilleur faludhaj du palais ! 🌙👑🎉", ko:"Calife signifie successeur — successeur du Prophète ! 👑"}
+    ]
+  }
+};
+
+let jeuEtat = {recette:null, etape:0, vies:3, score:0, fini:false};
+
+function ouvrirJeu(recette) {
+  jeuEtat = {recette, etape:0, vies:3, score:0, fini:false};
+  document.getElementById('jeu-overlay').classList.add('on');
+  renderJeu();
+}
+
+function fermerJeu() {
+  document.getElementById('jeu-overlay').classList.remove('on');
+  if(jeuEtat.recette && window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+function renderJeu() {
+  const z = document.getElementById('jeu-content');
+  const j = JEUX[jeuEtat.recette];
+  if(!j) return;
+
+  if(jeuEtat.fini) {
+    const gagne = jeuEtat.vies > 0;
+    z.innerHTML = `
+      <div class="jeu-titre">${gagne ? '🏆 VICTOIRE !' : '💀 DÉFAITE...'}</div>
+      <div class="jeu-scene">${gagne ? '🎉👑🎊' : '😔⚔️'}</div>
+      <div class="jeu-score">${jeuEtat.score}/3</div>
+      <div class="jeu-msg">${gagne ? 'La foule t\'acclame ! Tu es un champion de l\'Histoire !' : 'Courage ! Relis la recette et retente ta chance !'}</div>
+      <button class="jeu-btn" onclick="jeuEtat={recette:jeuEtat.recette,etape:0,vies:3,score:0,fini:false};renderJeu()">🔄 Rejouer</button>`;
+    return;
+  }
+
+  const q = j.questions[jeuEtat.etape];
+  const vies = '❤️'.repeat(jeuEtat.vies) + '🖤'.repeat(3-jeuEtat.vies);
+  const adversaire = j.adversaires[jeuEtat.etape];
+  const scene = j.scenes[Math.min(jeuEtat.etape, j.scenes.length-1)];
+
+  z.innerHTML = `
+    <div class="jeu-titre">${j.titre}</div>
+    <div class="jeu-sous">Adversaire : <b>${adversaire}</b></div>
+    <div class="jeu-scene">${scene}</div>
+    <div class="jeu-vie">${vies}</div>
+    <div class="jeu-question">${q.q}</div>
+    ${q.r.map((r,i) => `<button class="jeu-rep" onclick="repondreJeu(${i})">${String.fromCharCode(65+i)}. ${r}</button>`).join('')}
+    <div class="jeu-msg" id="jeu-msg"></div>`;
+}
+
+function repondreJeu(idx) {
+  const j = JEUX[jeuEtat.recette];
+  const q = j.questions[jeuEtat.etape];
+  const btns = document.querySelectorAll('.jeu-rep');
+  btns.forEach((b,i) => {
+    b.disabled = true;
+    if(i === q.b) b.classList.add('ok');
+    else if(i === idx) b.classList.add('ko');
+  });
+  const msg = document.getElementById('jeu-msg');
+  if(idx === q.b) {
+    jeuEtat.score++;
+    if(msg) msg.textContent = q.ok;
+  } else {
+    jeuEtat.vies--;
+    if(msg) msg.textContent = q.ko;
+  }
+  setTimeout(() => {
+    jeuEtat.etape++;
+    if(jeuEtat.etape >= 3 || jeuEtat.vies <= 0) jeuEtat.fini = true;
+    renderJeu();
+  }, 1800);
+}
+
+// ══ TÉLÉCHARGEMENTS ══
+
+
+
+
+function dlFiche(recetteId){
+  const data = {
+    'savillum': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLU9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1phcGZEaW5nYmF0cyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ29udGVudHMgMTIgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTAgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyAxMCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxMCAwIG9iago8PAovQ291bnQgMiAvS2lkcyBbIDYgMCBSIDcgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iagoxMSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyMDYwCj4+CnN0cmVhbQpHYXVgVWJBbjdWJ10lcSZtVldHdUxtRDZDUk40QUBKZyssOm5eOEIoUUFxaGxLVTFbOnJkTSQibTw3N1oiYTBuaStnUm9FVVxkI0AmZWtFRlVBZWUzIWthcjpYI2daUV8uNCU/JytVNGVuOS9qRm0+PyczQG4sSTpBSkM6VStaLCo1Uzs1cFJuVzhKMyZCWjJnIT08IV1LUCM0WC0+QzRlJSRNPCo/cEo1MiFiOU0+JTNoPS5CJVQ+OV88PVlVP1IzaUA0PyhfQ1U8ZlBHN2ImNnA4a1pSajZ0TjVIOj8yZU1JImZbOFxDbUM0P3BFVyUwIzFtUiJPLUUxKzlmVmFfQlhyUkEiRWhuJXU9cVgzITtqZTpIW1hhUD89aVpZVSl0XzNrVXI6Uy9FYixpODhmWVFYXG80Ol5EPEk5KmtsLElCc1FgVVxGNCdCRURYN2h1Z00tUE5lIlUyQGVZV2tsPFlySis8RVInaFJDQWBqSkFYS0dqV0tFIyhub0s/JjE7USsnUWtPIylycj1jLzE/VChcUzUxSG9tZ0FNaDcuQEBfYmwzL3MoQ2glS0BCQUV1ZEhoSDA8Wy49SmljLzZxcyJwUy89U2U5Y0QuIj0vdDphcnE3SCtkQic2UlVnOEc4RU5oWU9na2o0MzBSOihLSWhjcUNidWRlMEA/VG1uakU3W2xqUDxoLjBmOXJWVlQkVGBxdS8xZ0cqZCQmZVkvby0sVEdxLSpWSTImcjNMNCJYZE87L0BwNkBfJi8/Yjc8JW1bPiU2SiRATUFNSy5oZCQ+JC1KSVc5cyg4XnBVbFUnNVQwcF9cZXIyWUo+RWpucG1xcHEzIVhUbW81OFljNFo/Yl8pLUpCQFM7Il9hYWVLViYyRzclUVpdVk5VQC01XGZJbGo6R2dvMSRPPT9CX0hgYV1HW0UuMDUpOCRLV0NAKWktaCYmKi1jTkQwJTdCaT9zTmA2TF4sKTtaVy1RUlNMQlEucSM5VHEzO1lQcipzP1ZxTycpSDIoVDJAcHIyb01TRUohXFdZSyNnZSloKUJHP0RCQDtJME1rKk5DJC11bSdFVUFzP25TQU5sRi81QEMicU1zZyViRzEuZTRTM0lQYUxwXjJlYFdERCNPP0FeJlxIOjFiNy1NOltIXiJYKWcjSidlVWFNUmtlUGNMIixVYT1KWlpBVS1TWWo3YU5IKTpnKm9dbVtUOCU6Ii8+UlJiLWdgJzE7ZjFsTkE1aCNGRmdlTjFScyo8Jj5LY1dGWUAzb285N0hnaEh1KUZHTG9VaHBPVipTaktMVVEmPEU2dUU7bTRJTjpcajJvXklUcWY0cm1mZkxAaCk6KjNNSiZzRkcwUExZbW5la3E8RVpaXS1bMUV0ZDRuKDJmS1YuYj0/ZFgoaz48LWA+Pi8sRlI/cEE4Kk4uYzNkXz8rO3MoOyVVUCYjaV1hYyl0XGs0cidiSklKWHVLcUgqOmF1Ik49IjMrPUQkM2xlNFBHLEMkZGtQTTQsKGJSOC1JbkJfMVsoVigxVTVddSgvLVE2IlA9ZVVXJE5LJnRxVkFoUGtyW2EwRXA5IS5CY11oOkVrUEU5WmgtYkQ6al9pXj1pKkFVYnJTQ1lgXTlfIldlKlksaTJPZ1YxU1dXSTYwTDYqRWVpMSUjSFo2MStkZCI4TlkyJCVzaClIbUtXWjRncEZdblBTUDxNP2oqKmokTDRcL0F0VUBsPVhAUGZwSz03KEhoOUhmMTxhKlg0WDI6Z1xmKVJhTyxySSYyK15LOEkjYTpJU1JobjhaUVZkb0o8WylZKC1KQTZIbTtKVWlvRTtaRkpWSkg/KWtsL0JrXlk6Xy1WTT5ELkQhP0NrbWZqOURYI24ma181UW85SU1iJXItVygtcHFTbGVday1eSzoiS1pWPEI8XjdFKDJMVV9XdTJaaHFFLUYvMEE4NUtCLV1kSD1haDxNajBmNT5oYztXRyUpNl4yR0UrJyk4IWEoMllrLEMxaF1AJGpAKjdKOkhpZVUwcj5HNkdLRy5NUVM9TWBSRmRJbSdkOyxrXGVIX1piZiRLJ0UlbHNXXideUy0vJnA/OiRcRmdqIztSc2E7PFZLT2poMXM6Ui1cLichYiN1MTdPazRrclYoLF8kOTtPQT8/RixVZ2NTdTYrcl4pKFY7XS8zWSJYPydTbj9udDs2Y191a1tsdCU+bFpuTzYyY1FaalUiR0xmRl5hcUlHaSdRUWQ3PktFLWZFQDQ6N1tNPFNjdUYrSFMpVSRXK0AzcSQoR0pxQDZKJmsvMDxbWWNHU2QjQ3FIVi5wO3RjUC1UWCtHMXFQI0dPJDciUiUzSWdNKyltO1UoK3VHUXAwPCcraSstaWBvISdSIy4xPXI8Y2xJMjhjWyVfQDJHOWxKSGklVUVTYltxcGQuRS4yXT5NUGosO1FdIkNQN1RJS0pecV9HJ1hFPEhJMzo/NDNQRDcjJlMrTU91RUxiQTJWODI1Yy1IRkkrSWRHYlomSmtmL2wmbTIoWSNDOlFKV0oxTzRzPSNjIV5RL1BjJT9AODcrMUIxSVFYblcmJ0EmM1BZIVg+XG83OilOMkonXz4tIydQbCk9XTQ9YFVRLVFOKnEoL1VlKU5TY0BlQy0pWGMjbSslTmBuJD8lPzBXJDxPUXI0LGFMNCtJT0BjbGJKbXBZQDdWPExHK0BSa2k1ZlwubHJiaXUvdHVfNWc+dVchKCJDRS1OW2hWZythLUU4bEAwKFovWlN+PmVuZHN0cmVhbQplbmRvYmoKMTIgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNTA2Cj4+CnN0cmVhbQpHYXVgTzlpJ091JkFANy5dVWk0VDBYOVh0bFlBIjk8Lk1DZ20zcmpYMypUSUBRYzlPNnFdMUlaTVdJNGI3XWFQImFhQ2NcQHVkJnBUPiU/SXBmP0c5Ti5WTWYvXCM9KG9kKkIhbHFiWDFROmBqLUwkIz01YWdiQj9yOS0qIjc9K0hEKzRfPUtqTFs3M1EpT1IvTSwpKlUtMDcqSFBQXjYqNT1HSklbR19PXCNNJy5HZiYkMlMjWlkkWyYvIjldNFw4P2tGN2RKYUxVIi9mM2ZBLzslVEJiMkNCRiprZW0hWyNxQV9jRFZDOzh1PXVURyM/b2s8N21IRSdEKUgiU1wlN2ZYKy5XMGkkX1JeXF1wISJaKCw4ITFlS11JKExiJ2o+Y1cnMUlIQFJycE9EVlRiaCFaJyRkN3JTUUhTN0VTVWtqMzstUy4/XSxPYyg2OzJbdSIjNSs8T0FsMj9hTDkkTlgiXmY0V1IraSdtJTh0ZzZHVChzZyUmI2hDVGNoM2ZdJV8ob2c9NEpATUFQTjxJYlBiXV4kV0w+TjZtQEU4NF09Y3FhZVpXVUZoSGQ7M2JnJGJwVzxvWEZXbysyJGBcVT1CXzpnWycvIWJCJVEiPDNLbllMPWlxa0NgbU1ydSgzRiNmQjApa0hmXVVyazEwPSQpX1YiMzR+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDEzCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTIyIDAwMDAwIG4gCjAwMDAwMDAyMjkgMDAwMDAgbiAKMDAwMDAwMDM0MSAwMDAwMCBuIAowMDAwMDAwNDU2IDAwMDAwIG4gCjAwMDAwMDA1MzkgMDAwMDAgbiAKMDAwMDAwMDc0NCAwMDAwMCBuIAowMDAwMDAwOTQ5IDAwMDAwIG4gCjAwMDAwMDEwMTggMDAwMDAgbiAKMDAwMDAwMTI5OCAwMDAwMCBuIAowMDAwMDAxMzY0IDAwMDAwIG4gCjAwMDAwMDM1MTYgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8YjM1NWU4NWYxZGEyYjJkOWEyM2IxNTdiMThmMGIzMGQ+PGIzNTVlODVmMWRhMmIyZDlhMjNiMTU3YjE4ZjBiMzBkPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA5IDAgUgovUm9vdCA4IDAgUgovU2l6ZSAxMwo+PgpzdGFydHhyZWYKNDExMwolJUVPRgo=',
+    'dulcia': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLU9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1phcGZEaW5nYmF0cyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ29udGVudHMgMTIgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTAgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyAxMCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxMCAwIG9iago8PAovQ291bnQgMiAvS2lkcyBbIDYgMCBSIDcgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iagoxMSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyMDE1Cj4+CnN0cmVhbQpHYXVgVTlsbyZJJkFAc0JtJmBuIkFkQXFOYV5dJzVTVE81TEVBVF0/SmwlUGYkcTg7PWtwSEdFJGgtTlo5UllSYSxnak9HJCIzOy1dNko1cCdDYk5aZ3M6J0duRTFNQkkzXycrOUddc11hJ2EzJisvV1pdQjtGZTZXUSxbQCY7XDNFLDcuLmIqJmAvLiJYSm8+LDtgcDtHZVNTNTVWTEkxLGpBcSIwTzxXRydGOzAoOmhvQTI1SyR1TUsnaCNJOUtvS0s/R11zYT4waGVeWEclRmQuV1VXXU9fVTtCXVVWaD9hWXRwUCViJW4rMGNaM101Tj9BYkUwMFxtMV02W11pKShEdE88QU1mLCtoKGM5UFZLSCZFOClzJjVUSS8vNiliU01OcCNwOGQzR2Mkc1xYcFBRaG1pVltAcTYmaSdLM2ZFXW9ARDpiTUlhPFx0VlQ7OUktcjZuXlJgZ2FZVVFhLWlYTkkwOmFyLms9UDU0XXM+Ri5Da0JJWlUzVTRbdCdjLT8vXzI9bWRpQkpGVVI5aiE7WCIlKTInYGNQK2xSJUE+JmMjRUxicTZLOT5NVCI7cjFVLkk7a1M6JkhxS2pNPFcpLUdVKGtBS1tzRkwtJWJPbWc4WicqZDdkcWJXSCVDK2xRXWohPz1rJjthXCNKZzIwJ1U0PEdlSkliciRpW3BWKys0bT8pYFEhRT4wPywsQE9MWFBiY1poQihVKkNvJ1Y/a2pKVlszJ1s7ZGVZLCdgMydGJThPNE4+QkczRkpmTE47N1dAcFpIQmIvaGBRISpiPXFiR1UkLFdGVjlzcGhAVC4pKkgiXisvZ210bzN1IkQuXStpVVZgc0FpS3JPR0Juc2pkLilfazs5RFIoSTFsUCFCJk05Sz1VNk9DPTYxUTc6Vms4UlppPUk9T0QxWzAtWGdrLkAzOjlUQDFHa2A1USZRJyImLCxQakwxcWYha0laKFJCazMpVG9wZHNEW19dUlUucHQ8MUZnIVxiYnMmYilgUjVQVT0vOj8vI1dvaj9gUi4ranJDTkxnZSMiLCpcKkVfPlJMJyFVWFRLa1BQZyZDRFpcaGowdDgjRGI7VXUtNDw9XTVhOSdDbVFIMi46RHIyKDRxalcmSipvZ2pvaUhidC5lMkFHRW9jIT4hRCpZdScyO2hFZko+Q1wxXm8rYzssOzlNIWNjTjo3TkpeVyRDbTg+PzZjYFY1Wz9jaEprIj1kNF8mMD0wOzFMUVBKNFZoSGlrQHBhM3NmRFUqRTx0O08hMnJzQEFFMlg2OTNKKl5HS0M6JiIxQ2U1Mi5YLnFOK2pjSW1Ka2FCaT1FJzVzVGBrbiplPlJIW1paIW0/I1gvKDVKb3NVVypPSFEwOXNKXGlLMz45J0AnKD4sUnJkZVRXOCRoaHJbP0pAJDMjYWY+TS9nR3JMVjxXIVByPk1YaGthMGJAUCRZPE9rZmReMWVSKkEmJ0goZlpxZFdaKywxUzRBKi8uWSFdXG1BVCtbYG4/Tj5bYVI9V0UhUUxNIVA4dCNoWS0iKS5ZLURDK14lNEMuOD5mSEY7ZCw7Nj4kTmwyV19wRFhCb1pcTHRUKkM0b0hsLyg+Zysuc2JyI2NPTmMtSjY7UUMvZ0xcOzFeIV9fZ1VdQWJLZmNoTCgsSTRnJmhwS19rZHJFZCpLcixyXFBXKnEtcEE6YWhgKitfX21yQWpWNEMrZTA6IjM1Q2plJi1qNVlmLmRyQVgncU0nL2NqIkpiOVVqTTk/VmVQUDkicnJWVGc6K04oSFlEL1hNQjMvWElhTVpDbz9oOUhHOWI4QXJrYmFXTFU6IyEsRiJMTDpTXjlNIzwyZV4mJTZ0K2onXDVxJUw8XUpyRyF1Jy88WTMhZyRsdFY6QFRcUC1aR1BgXWU6aiM3VSdWaSxKc2d0UFhIIUYhXTFGOic1MzY2QURnW1MpL3Q5NVNxVVQlRktXYlltbDsvJU86USxhP1xlUWJXbkFCRmg6MHJETVQobXVtX1ZaOGhoMWBRUDdYM1YsX1AxQ0RCdDYtbUlUNXNCZTsiIzolX1lyM2NXQzImPDVvPkVJb1x1RkFaVldSYiptLmBrRS40SEdnbEJFcSdrRGQ0TWk/OlhfcTliaGFiTFBgW0JUTzs8KmpKIUJYTiVHLS1ub1Y2ZEpdT2lvb0RTKjk9KU9kRm9gQWkmImtKN1RPZiU6Uj07a1tLKylMI2pqbW1YdC9tcUslMThZJT4uclVBX2Ajb0VzTWVqc1VYTFpdQ1E4UV89KDgkJW1FclVON3I4W1EvT1NfTio8bTBqQSxIZmgwYFohZWVRbmNDcCFoQSlDQ2BqK29KI2c+NW1aVj4pVV1DZWJgKilwZmpAVmFpKGxfPTQxYGopWl9saGsqbUgsUDxgXD1KLm1WZ19VYi9wQzcmOjJKVD9cPVBsLj1MTXRzKV87Vm42cSxrSEVdXFZOUkJqQSEwKmBzJFNCWl43ZltublA9M0A+KEVBIzNhPWFAck1EYkZTPVYoVGtCTixZXFBvNT0wWFktVlFsWl4zb24udE0rbS01YUU4cDxhQkMnbVVlNSRIWlRpMkhxcVw1XWJfTDxyMHFTRms+TFBwXmtNIic8JilsVUZoXzNsUEdbcDtENDxZU1Y9NF9KUSE/aiJXaDEhaDZyYGIhViVUL0VoQSolZyZGY14sOW1+PmVuZHN0cmVhbQplbmRvYmoKMTIgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNDQyCj4+CnN0cmVhbQpHYXVhODpKXGhtJkI0LDonW0lfZVw/T2BUW1g2UFxfNUtZOTMsclpUVEpeVCZHIVNALFpbYGwoJm9Wc0JtW3FlS1MrZy1EKlk1Z1xqcVZqI1U+KSNyJEwlc3MkXVhkIjJlaGImYURJX01fSDpAcUBNOSZeTlRFOyUvUysmZSo2dWYlXmJ0NEs3Wi5PZFsyLSNya3VHQWNcJCxOOjNxWU1dXCkyYFclJUJnKmFqbiU7MFZvTzoyNjI+IWo1aVwuKGFZaypXNU86UiVmKmFnV0VFOnAwPipEcCpsbEs8bzA2aFZQbCc9YkFwJyNaPWdbUy9oWT4waGZ0ciQ0S0xyK2hFOltZYWskJDlSTVIpQCwrJiIsbzFOYmcxRHRxQVxgIT0mJEpWWyQwXCxnI2FUaURGZFgiW0VlVVlER0o9L19kTydoTWpKaE5XN0tWL1BdQWU+VUQsTThULTdlLkQvOVExRCIlMmYkOTRGJUE+XEI7LVQsRURibXU0JDclSjdFZ2NNa2YqY1xibHFUVWNDWyM5PGc3KWJZJkxuIlY6ZEtrQ20tUHQqIktdLj9MQTI8bktSYDBKRmdJQH4+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTMKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMjIgMDAwMDAgbiAKMDAwMDAwMDIyOSAwMDAwMCBuIAowMDAwMDAwMzQxIDAwMDAwIG4gCjAwMDAwMDA0NTYgMDAwMDAgbiAKMDAwMDAwMDUzOSAwMDAwMCBuIAowMDAwMDAwNzQ0IDAwMDAwIG4gCjAwMDAwMDA5NDkgMDAwMDAgbiAKMDAwMDAwMTAxOCAwMDAwMCBuIAowMDAwMDAxMjk4IDAwMDAwIG4gCjAwMDAwMDEzNjQgMDAwMDAgbiAKMDAwMDAwMzQ3MSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxjMDU5MTdlYTA3MDE4NTJhNTVlMmQyZjEyOTU3OWQ3ZT48YzA1OTE3ZWEwNzAxODUyYTU1ZTJkMmYxMjk1NzlkN2U+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDkgMCBSCi9Sb290IDggMCBSCi9TaXplIDEzCj4+CnN0YXJ0eHJlZgo0MDA0CiUlRU9GCg==',
+    'faludhaj': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLU9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1phcGZEaW5nYmF0cyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCAxMCAwIFIgL1Jlc291cmNlcyA8PAovRm9udCAxIDAgUiAvUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PiAvUm90YXRlIDAgL1RyYW5zIDw8Cgo+PiAKICAvVHlwZSAvUGFnZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ29udGVudHMgMTIgMCBSIC9NZWRpYUJveCBbIDAgMCA1OTUuMjc1NiA4NDEuODg5OCBdIC9QYXJlbnQgMTAgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyAxMCAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjkgMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iagoxMCAwIG9iago8PAovQ291bnQgMiAvS2lkcyBbIDYgMCBSIDcgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iagoxMSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCAyMTc1Cj4+CnN0cmVhbQpHYXVgVT8hSCZBJ1lgYTNTMywwJFw8XFtxbUIwOjxfY0FaJkgrJSM+N2JDPTBrRHBiPUN1KTtQT21GPmdZYGs9NEJxI2FwODM1cWFxMFhJb1xHLjlBNGltYE1hNy9NUyEyMio8IWF1UmtuT0wpL1QwL1srRyVPIjErSnBsRWNqcS0wIztOQyFAPj9WIUdUZiYicUNEaWsyLD45bGZhM05dOS5eMSdGNDxJKyJAYEtpN1F0Zz8+U2I6PDUjLE8uLSdMaCJXSVZPSkdXcU86YEBHKCwrOjleXVhQY04pVGc6KmBfIl1eRUl0NGx1alR0UG5eQTdoVkU+TD1IY1lganFWJzVGOiFZOERzInRwT08jLWVEZD1JV0YyVUZWcWRrcC0zOiczbCRWRmRnSF5MNnNpJ240WlVJMnJbJ2JaXXFAQSk/IlEnSTRdRE1uPFguQjlccT1uRG8jJkAlVFdaMmk2TyYoOilIQSJsPm0kWU1wWlxYVVJrN2tcR1EpdFlTKHRhNjBxIToqOHM2aHBJIXFtUXV1K2guLlFpRFRyZ21fMzpYblFWSnFtWVVGWWVtWSlAIm5FcEZxWjFaUGRYXUlCRVk0aC90ZkZlVSEkJGosJko2QVpaMzo+QyozTS8+M3EnIW9Daz0jL2NnKnFlRyIrLV88PyVrLGw9bSQtVFslWE5kZiZOXTw8Ny4lcDBfTnVjP2c5XChcTCFPKStfQC0nOkpWLSo4W1Vrbkk6OnVIXzFqZDhxIUpIVSppOTMscS85cCJATkdFL1g3JChnaEtTP09yKUcoYFBQIllpWjsxWz9bX1NtZ1BNOHJsMlw9am9QTFMsLG5nbDRNSVtONV80USxvYXQjTjlUNDE7PGpKTzE/aCwkNTwvKFlcTCUtY0MtRkZKVU8+YjBQXCIlOjhdOzhqUmYpY1snRlkyaDE9YUBKWGJWZnFuLzU+TEIrM3EuXzJzUU88a1tNOCNgT2VhZXI7XktZQTJWUTpWI0VecFRJVmhUIW9HXXAqLCEoaExfcC1FSG1UWEFzO24lTjdYYiVnQ2JbMDQyM2pTdDVpJVEvWVNYaUUnMVAjUDVwJTVLTFNdWW0lZUFyKGpicydEVDVCWD8vVjNyak1ILUVWRFc6QjpeXG5WUmVGPXJvM2hKWU1JYUFjQVszLD1TPWNYcHA6bVIxPW1EWlZvOFg6Wi1FPjUvSSZGV0ZVJT83KS1Cb3MiLy9xdChPYDxtO3Usc2A0bk1QPks0RD9xUjgqWltNUEFQX1tRMj42NnFyRXApV1cqLWhVOTAqPyZjREI/S0IyXU1tOFBYSDVjcTJUZ0BTK21IcCgwIUhuYz1xZ1oiWU4vaDFRclNCLEMoW0xhM0VTViZYMm1iW0RNOllfTzIrTWxHZmhNKW1FODMsU1FZU2U4ODNMTnFRTSVGSCVkTDlLWGdIbD9TPyNebDhzRFoyKVlsUmAuRk1RU05dQlZrVG8kcjNxcnA9Qm4/bHJyTCM3YjJYcF9SQV5yYDwlQ0xsP1xiU3QkR15GRmNEV0leQ08+YlZgcjQ0LVAoSCshZkIxVWcuY2I7akk5KG0pI1BmP1JvZzMpL2krWkNac3BNVkNTN2Y6X0Y0LEtoXTUvSm1APDVgZFA9YWduPmJZIjpDT2pPQ09mQTNtIURVQ11OY2RnR1NmSFk2WDdabi4vazknaSNYZnRjSEZOLl1fL0o1aUtRQWhOJkwkZzpaW0RQPG8yKitVWjhUcWhbYSQoLCJHKGdLXThtZUtpUEBMJyZaL3FMUGEnJENCJD90cE05bChsbHM2LUFfPkBYIiovLDVIclJPazhoP1o2aW1yT20/c0tOK3NhcCFCJjMpP0c0T1VENjM0IkIxJkI5LCFrZUtMamZgP2ozNSJfVWo9biQwSEkiRUpmMz0oMCEkRG5vN2E9aWR1aDQvWnBPaUtGVSRibmJGcTM/byp0SSIySjs9dGI8SGFRWCJEYD9DWVdDPVFPZiNFNiVcKzhkPDotJCJcMVtqaHNkWT5pWlxKT2IiZFdAPlVoSSE4UUloJzNgNUlsNU01bklNMV01NT1XbEBzYlhaXylBPD1JOUBkQEJbUktTJ29FPEkncGgqUkIwPj5cLE5DPD9bR190TzZgZkpOTGlZY2wxZjpVVHQpY1pyTThIO1ZJRlxKTz1MbyhWTW9oaW49WD1iR19FR2NFJmo0QlxLTj1mL1VKcCZKdFtkcnRoQVtyTEVJJVlzRzg0SVNYSmJqMFlLLmwvKlRoWnMnPmNaa1FYJy5RUioxT0IxKWpvdUJkL1toNyFtLVluYSUuaDxoY3BVM1xoOkhjSU4uWXQjIzM/bjZhP2UzSDJwQ2tXOFNURClBIj9rPlJtZm5PPDh1ZS0oYDFxUlFbUlheaWFeIWprZ24xM04+PWl1ZCwlKTNgOV5JYUYiRjVpKVtRYlVXaS1XVzY4S3M1clksIW8oQ2FYJj5ALCI9NFBHQElBZ3NWOCo3c2JMVjlrV1g8bDNPJklsZS5PTDBrcUowPVU4NmxdVnAnYyZFLChwTj9pNj9AYD82Q1ZWLzo+Pm0ubFljcjNlayhZJTwjMV0iYClAdCo7RTpgYE9bak5DV3FydSxYIzQrNFNYKS4hMDoyNFkwPkFbWSpjVCVOO0U1LCQrMjByN0kwM2k9OmAwSVM3WFg3c19rVSU/RGItWiZNQzsvVlxxdFNgUDQrJ1szV2EyKy5oKDVJYEs3aixEYnA+bSkyLFBMbmBwK3RGX1h1OkcnO1JDX2c8ODg0UHBKT2MlXE4wbjE4Tm5dbj4qcG1BXU9JIUtjODokUGdATD9cVUU4TmxuTEIwTSM5UUZMWEJrUiZeNSxDbiNYTz1CYDs9PGclYEM5N1BRXigxZldpImpGP1lNPUosfj5lbmRzdHJlYW0KZW5kb2JqCjEyIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDY5NQo+PgpzdHJlYW0KR2F1YFA/I1EyZCdSZi5HZ2NbNlczWXJfaG5DaFdKM2poc1BCVidJUkxgckEqOGM9ZUVrTzRqTWQ/OnFCLTwxcmlyLjQ2XmNUMV9iK2leIjNtcSlQWlg1TlclIWJHMzk1WjxoNEZUbC1Qa1VFN1xRKC9GbVpCQFEiMUk9YEBpXWQ5NkJHKXBXQ2VZYClSPDA1bCxvS1wiKG8uU3ImMSw4Xjw6XF5mLD5WXG45XjtxTjkvJyFoNitZRk5VLD45MDVcJCpVP0thKFVAQVUlPWJsVzVMaiNQPktEN204a1dQTmxfQjsxbFJILl8kN01KTGM6aidlIVBfTXFYQk9zc0FmVSYjSl1oO1M7TmAvTy4tXjpvLSY0VXI9UkUnUDhjYDxEQCFgLzRCcSM7azo2XnBaP10yRFQ2Y2U1aVUrTmQwazhVUSU0VEwhQzl1YHAjUkJFSSpgZ1cyJUJJP0UrMzIrKGBPKWRqUmdiIUJJUnVYUnVJJzwkdUFnPmxcPC9KUjFWJVEqaSM7NF9ZXCtRUkw/ZVhec1pvNCU8UGhCPk9OS2BkOV5qOVxwK242InFeK25MR0V1Q3BoNFIiMUdVWCE/S2BvQkRgbStJbSpvRGtQa2U0Q2ZFZDBDN0RMb0I6KUV0KWJqS0xYS2JYKTYqJFwkSGRPZjBAUWFuIiVhSUVOYTZGQU1PW2wnPGwoOVFHUE1bbVdfQE0lLjczcSUiQi9wTUVVUFRoTFBVLjF0aVZtVmdgdEpZSkd0RW1mLzkmdFJfamcyXCptN11GIXQnaE5SayxxS0RvaXFdOShBN2hQPD9mMWVKb25uYjooUksmcVJdIyRTdD5URDYvIztSRWxRYyInM0pnRigqV0JJQm5FLmwnLWhsS2t0clA1QVc1X2hWO0g6aXEpYmpUSW1oZ3I8L1s3QFtJfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCAxMwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEyMiAwMDAwMCBuIAowMDAwMDAwMjI5IDAwMDAwIG4gCjAwMDAwMDAzNDEgMDAwMDAgbiAKMDAwMDAwMDQ1NiAwMDAwMCBuIAowMDAwMDAwNTM5IDAwMDAwIG4gCjAwMDAwMDA3NDQgMDAwMDAgbiAKMDAwMDAwMDk0OSAwMDAwMCBuIAowMDAwMDAxMDE4IDAwMDAwIG4gCjAwMDAwMDEyOTggMDAwMDAgbiAKMDAwMDAwMTM2NCAwMDAwMCBuIAowMDAwMDAzNjMxIDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPGU0YjE0ZjYyZDNiYTNhMzYxZjAxZTQ0ZDYzN2JhZWNjPjxlNGIxNGY2MmQzYmEzYTM2MWYwMWU0NGQ2MzdiYWVjYz5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gOSAwIFIKL1Jvb3QgOCAwIFIKL1NpemUgMTMKPj4Kc3RhcnR4cmVmCjQ0MTcKJSVFT0YK'
+  };
+  const names = {'savillum':'fiche-savillum-PetitChefVincent.pdf','dulcia':'fiche-dulcia-PetitChefVincent.pdf','faludhaj':'fiche-faludhaj-PetitChefVincent.pdf'};
+  const a=document.createElement('a');
+  a.href=data[recetteId]||data['savillum'];
+  a.download=names[recetteId]||names['savillum'];
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function dlLivret(recetteId){
+  const data = {
+    'savillum': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLU9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1phcGZEaW5nYmF0cyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOSAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDE0NDEKPj4Kc3RyZWFtCkdhdTEuPWBgPVUmQkVdJC5DTiNtM105PkZdXmpLQlNSXilmZywuQ0E4TTo+UWFpSnVUJT1tYTZsKztIb08vdUdBNF5rSXRfdW4nSnJwWDhHI2MuNT1uW2laPUlVMGI0RzZBMipgPlQiWDMlVjVqbTooNiMsPUJZRS1AJiQxIV8kLThVcms0U0xUX0I2KS48W29LUCVsSyxSbnIrbHQxdT5QLk9rOz0+VnU+ImQ0V1ktazUyTU9zT1wuPHFxLUtLIVQ2dDxFZiwrLzFFMS84bzpeJmNuL0JpPGFzTnFlODZqR151PzphSVlOZFg/LiUiYG5haGpJWD8mMihqKW5ObEplUlg0VFs+YlFkZWwxQmFqKyhFKDwxU2VDWDVUYVs5JFNvSzFRUTtuXj1TKVgmWidfJl4hX1QydCU/KkJSKnRySlxVXlNbb2xWaUFXQXIlSC0uVXE5dThAJkJFYiRjY1YsPVAhTTNAYT1dUWoqQlhnNWRIcUZxKi0iUm8oJms0QzM6KmB0RmlrWEhePk1SJ0pcUV9PSThIUjszUWdhX0ooTTdvPmUvaHEjbXBOMiQwRDEsbGo8X1FSLkxVYEZyLU42MDpVNk9yIktIRFkoMktIPU5IQG81QnFhcCYnYGNkZGBCMlppRTtPY1hbblMqQDJwYzl0QDNvP0ElQjVcJWdJPlJgR19KazZDUSpBdVRMRWRhWy0sZkM6MTFbOFFfLW8/cGYxaktJUWNKOj0tR0E1LVEvSixvS0wzamgscihcLW9vLWA3XSl1J1hhSDEvNS5BVkxvYkxcJFcuZFlDODQqZFsodEdjYz1COmYuL0hLcENQcWBYTFNtIjI9Q3FFXUVgaUlJI3JqTSZmSE5WLz9KMSxnYzpmY1xBIUZqQGlkPDJSJW5FanBTWkQqaiVib147YFsrYy4kIT9TJClldWBlQj0iJ19BJipqZWBOSiZWPEJrVUI8YW91WHFLIStNLkQ7UWcyIXVsV0lINGlBVz4tbGZOX0kiXTMjZC4hX106My5zMzBtV0EhOS5mTTVsQTBDWHRWMUxwc2NbIiRtaD86OGE1ZThnQTMtbVJLbEZaSWk7IV8pXHIjKlUuJVVgQCJrIkE4VVpdQWVqcTlBMnRNNDckQSsrPEBcUFkibD91SEJZXFQ9QDA4K0FAODxOZ2k7UzVVTCxGK2ZERlYsXmYiTF9pb2Uucl5ZKktmZjg2KVZYWWJgMWluZV42cD9IZGB1L1Q8SCxpRFc2R0EnYSE5PlYzTV1AQ2VPYGFAMiY3QDw8RidZUUNKJylGVlooJDpuJ2ImPG4+XUczP21NUlMzO0ZbJ3BFKEtULj9rWjlqI0xsRixWOzJXW1M3JjVjTV01IUhFTCZfcl9bLCxaZ2E4V0pUQlgqWXVvZD9hcGU2QWomO0RZMUAmNEBqWS8lJDdwIWdiM1RNU28+aiVZJVFRUWM3UkdhcDFXS0o/bC9UUzM7PVg5J15rdWRWSCE5MClwMlAicWcpJCg8UExiI2tnOTA+LVdhXks1YHNuMyFeR1ssRCQrb1tPLEo0SDVDNHQ4MlUmPV9ocl4yTWM1czY7KChTMmpYKlNCPz1rQmUwU3FmT2ZfTEE6VEg+RTs9L20sMWs4RS5hb1hsOjZyJGNVRSIrRlBaNnA/NF0kWkRBQiZpYi1wJUdlKGFsa1puKG0qJ0diSGkwX2NCVXFSNi5nL2FDTT4vMzIiW2k5T1BjUUNBSjQybz4uKSNUOW4zNUwrcUo6R2pQWHM3PGBpWls5NTY5Q1czXlYrODlKX3AraGtfRUFtOkgnNUxjJicqb1w3MjoxVktlYjpWTzI8ZVFgR2dSTG9iWkVdPnJaJXVkTEF1KD9uLzU5UD0uWmQyOSxLcWolbThzKytGN15pU2EzUjM3LzplUi9JOTkoW2ZLfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCAxMQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDEyMiAwMDAwMCBuIAowMDAwMDAwMjI5IDAwMDAwIG4gCjAwMDAwMDAzNDEgMDAwMDAgbiAKMDAwMDAwMDQ1NiAwMDAwMCBuIAowMDAwMDAwNTM5IDAwMDAwIG4gCjAwMDAwMDA3NDMgMDAwMDAgbiAKMDAwMDAwMDgxMSAwMDAwMCBuIAowMDAwMDAxMDkxIDAwMDAwIG4gCjAwMDAwMDExNTAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8MzA3ZTY4YjM1NTY0YmIyMmVhNTNiODE5NzNlZTM3MTY+PDMwN2U2OGIzNTU2NGJiMjJlYTUzYjgxOTczZWUzNzE2Pl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA4IDAgUgovUm9vdCA3IDAgUgovU2l6ZSAxMQo+PgpzdGFydHhyZWYKMjY4MwolJUVPRgo=',
+    'dulcia': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLU9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1phcGZEaW5nYmF0cyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOSAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDE1MzIKPj4Kc3RyZWFtCkdhdTEvOTY4aUcmQkY4PSdVdDxKTmwySjNUPiNFcTM2PEVaVmcycnJkS0xzQCknMEVkIURsTSpJPFJ0W29jb0BYJVZxJXRNP0pLOXI6JlRMTz9uW0VrNVViV15gUTNvcTNEJj5AKD9JVyM7SWJvX09LWi9tMFZPVDlWV15eVTRQW3NBLSI0LyFoW0JiNW5uQ1sxQy4qSWAhJDhlclNoM0MtZUthIk8tN0FjXyVAbCEuPyttLWU6L01DK1xWREhtazYyWT8xYDk9IkMvPG5acWNrZjxgLCp0OCR0NSY2Kz5oW1gyTG1rVzd0WE1fPUBlcl5WU288KE1OOlNyOz1jUD9KSUojYHEobT4hIWU7bkw7cC0yKDhhbS9BcVNWUikiW0BZWGUrVnM4dUssP09cJD1RRzEnQDRRRSUhTig8VDBwQkFQPC5NPVEjZTBfYyRqKyY3RD1idT02cDg0LV9BKiFMPyNQR2ojOG1uVTdZVG4sMFRKaWteLWk+VEVObG9wQnJdPz42WyVnIWRlMGZmbWxIJmBuMEVBdVc+KVZpVE5dLjxzTmNjYGZmX10qb0dxLClLYEFYbklWWkchPjBiWEBuUiVudSpXI0VPcEFhUSxXQj1OZEExO2QtU1hwXjpmPGRhQ0NhVHJXbTJVNSk/LTIoWW5GXlVWRnBCZEMmKFVddEpjSU9nV2JnRGQpZiJYZ0o6OnVVJCluZXIkR2dJPFQuaT5mKHFbQmNzc3I2RGsrZ0BXUEAzVk0tcTxicV5cWEQ/Sy4paVUvOFBqTixBazcpWWspOXFAZmJzT0pKZDUjVyE3V2Q2U05wbkNWUE9fcnM7J0peWWRxXThkME1XZjo1VXFjQSpgNDVSX28kNl9DMkdAWytEZ2kmUlZIdCdwXC1iV2RCMDhNUVRnOVQnV19uOGNLND0iMFk2MEVOS1EwU29fLF5YPzFCbzBaVU9BKCJONypsSWduLChvPnItR2s9WTtMV01EL2UiSyFJPzA2MyFeZEpOT1g5IWFlOFddSlVQN2FcVTM2S2QxM1QwbkNWXGE8VClMdEc+UCtHLlxWS2oxSm8zYXB1a0drOGhOITk1KDtLTSFIPmVBI3IwS3JnIW8lMS4oYVk1IWg4JmlRPENpb2Y9NENiXlAkWkUvYzpvT0ZpPXE2WmxDSTRZbThiYjI9PjJsTy9XUHItTkZdbTVuUVI8VW5kRG5dMCZnc19icUVVJExQIjFVPS09JDB1WyU0JFpzOWZTIWtRXyNuYTQ5J1xgWGBmJzkzRTJubidLLXVqSD9NXSRFQktmXVAhXksycnBpQEovJ183MidXb1tuKnE7ZkpcL1VwSSNtdUg0aEtjZTZWakpZSUpZMztkKG5dYnAhKjVfJCI2Jl4lREJRK1NgWExmPjVuOkhxRURkZiNdSnFxcjRDMV0vXV8mYk8+UGI+Z18uTzAqU2teZkolckV0VDFoVElNR3MmbzBpWCk/IztQXyZXRlFKRSJUKWUlRiU/WDU7RmlVI0BDbys8KGgiTypDZiU4QTdtOzYlZmpxaVR1SGR1OFBMcEJPUjAxTklDKjBEOCZWTlk8WmxrNlsrJUJgVXRpV3JvRFVrNjRPKTksUW5Na11nMyw8P01obWZjKGZuLmsiXEtrYS1SJXVcVExoLjdbT0RsSjksbS5XRkI5JyEqNWU6O1lvaGRGJHM6OVQiJS06NzptTHViOkgzbSRMMDdKMGo2QVI/UFIhciYsM1ZEcGZDWT1xM2pjJz1Gay5WVEcjLmAodUtTP0ddJ1tDdS9kWyZhRzpvKGEwSDpoJVFmTF5wSlQrMCouJ1wjKF9cbEU4cWptYik+RVs4MVJtKipOa1dhNDhrIUdUJCNyM2ZEWHEjJUA0VEREYlNyP3RaJGBwXUdgaU8sYUlhX11kY0NuWEY8S2hQPDhsR0hWLU0mT3NKJiQ3ZTxpYUpDU01VcVBAa2FNK0YuL0Eyazg/cWpdM0xvaTVlWlpOXj5fWkZHYEorMUdIXyMkcCJoc1hubDQ8LyNucylATj5BUFhoc34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTEKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMjIgMDAwMDAgbiAKMDAwMDAwMDIyOSAwMDAwMCBuIAowMDAwMDAwMzQxIDAwMDAwIG4gCjAwMDAwMDA0NTYgMDAwMDAgbiAKMDAwMDAwMDUzOSAwMDAwMCBuIAowMDAwMDAwNzQzIDAwMDAwIG4gCjAwMDAwMDA4MTEgMDAwMDAgbiAKMDAwMDAwMTA5MSAwMDAwMCBuIAowMDAwMDAxMTUwIDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPGNiNGNmNTJmY2QyMjdhNWM5MzVlODBjNmExNTM0MDJjPjxjYjRjZjUyZmNkMjI3YTVjOTM1ZTgwYzZhMTUzNDAyYz5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gOCAwIFIKL1Jvb3QgNyAwIFIKL1NpemUgMTEKPj4Kc3RhcnR4cmVmCjI3NzQKJSVFT0YK',
+    'faludhaj': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIgL0Y0IDUgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjIgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago0IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLU9ibGlxdWUgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YzIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNSAwIG9iago8PAovQmFzZUZvbnQgL1phcGZEaW5nYmF0cyAvTmFtZSAvRjQgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOSAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDE0OTQKPj4Kc3RyZWFtCkdhdTBEOTY5KVAmQUlgZEg7QCxAXmdmUCpiJTVBT09mPC5rRyVQb3IzSDdvNCFEOyVOLEtvSDdoZXUtbCJ1Nz5dLjJFOExqRUBUOTVDTT8+I19fdCJyXUA6YGhHMyVTJ2BnWDAzWDxNKCViIjVDQDYxdEFPZ1NebksvZlZESkwhaGhQL1M7JkxVUkIuKS48Z1NLTFMoVitFU2g0QWhjVztBQGtHQmRnQjBMNVtxMihWK3M1dTszNk5ITEEuU0xTNnEsWS8hZjApQXM9WTM4WmRyWWQqLFRbJEYtTkdsRnJHdTBZTiwnbWtFRkUnRmsidW4jKStVZnJoUyJJdG9IVVwsX1FxKUJKRHBOLjgqdW9bWWUpZClYJS5IXyxpMVhdZDE+OVBRay0ubnVfaz5XJkErNjVlSG9iXjc+TlJkU2ZxaSpaRVsyJSNMK05SP28zJVUiT2sjcmxLLmMvPjRULE9JP2ZedUh0OmRrJkkoJC9aNW0mKl43LyxeJnIrP282cC02a0gxRC5mUkVDQS4pMCREWC0lKCFJMCtOPmsuYjNIOU0zdCpyXCIpS3A/Qzc9VXA2VVNGU2dBUjx1ZDFsWE5rPSZHPSRVYVA5UyM9b0lYU0FfU1tkJUZjQzQlXFVIbTMsMzQ8bz9HImxsYC0scEJkY2VbKU4uW2FVRmBlY0U0ZigmQGlYTVo6cE1sUkZSVyVpQytjKDQ+SG9TRSZJZS5aTTcuanIvXG5dVkA3MVc4RjluXCcvaU5DPkxoPFhJISxrRiEkQyIpLSY+Z007RElqTGRwb0wnbEtdJkdhPiJgXys2bGEvIyNTIi0zQ1Y1VmI2ZWRFTlFFcHQ3Pl8nVUhXak8kWDhlZWU3Ky9HS1UyWWFMXmhqNXElYiciOD1gMzdXJkVhXU83VT4ncD0/SWNXSzZYVT5Pa0AnPXRkbnUrPFBcVClyb0siKFdFMiJhQy49ZSUvKkUrWi8lOHU5JFgtSDJvMyo3LC5LTjVGVFFVQjdoNUgwYFsrPnI0UWRFVWhVazpgTms8WnMqZExKUkJZNDYmJUdjVT1UOmVEXUJDVTosI00tIzImM29rT3QkMF1NLiFKZzxBcEspREdOaFVJb0RdcCFjaSUwO1dpbSVjblw+PXNOOTY1QnBhM3AlLyxHRU1RYGJZdEtdLU1EZyxEaSRFLSpoWTU9UTtUYVNxQV5CZ3FhWUlvVzNWK0FpJSgrR0VncGRnSFtpX1ghPlxcRVBzVl9Wcls3VmgzJnNjMSMlciNgY0FBL1dNIUJwMk9ySShcQWpDN3FsbyE5VD05NyNoSGdtXGspWEg8IWYiLChaWiNSJ0Y8QVZcPGNEaEw7Vi1QaEJJXm5aVzlzKiIpLEdCI3I6ZWJHPVdvIzMrTjZKLSs2XXJqcTdqdUhhZG5xZkouMFpWQlFXOjlOO2BiKzcoOCRuQ2Y5S0o1TldtODBYJ08rbiJmb25xVykuaSoyVUVLLjhoTS4ySClJbjg7OjpDZFZqclFjR2RfTSZPbjkqamYuSixPZHIwXktkVWhRPUAjYzpZLV09IihPTztOczBSN1s8PVhyNSNmJTVaWF42IlBhRG0tRyFELGAuXmcpTjFvZmw1YFVVLkA+SFUpPGFLQiVnMk1oRE5bLExeMjg3JDU5OU1ebVpaNGdhQXNZPkJYYVBgYW4kP3A8aHJDbHE6XUMoMmhDMC8hIyRDVVhzVVwjQkIkcTdDInFeZ2lvLlwyV20oR2dzPidEZ0RlTjdqbV1YIkJEcFlYLkcwIytWSl4udGY/OkpPSjFRVGxXNExFZyIoQ1csQDY7KDw1VighPG9VOyFjJ2QzUD5aJydpZ1dAblR1Sj5fUiNmN09ubzhDZVdaTzhWMXM9aS9lMnJZYF0tSTk1JiUrczFdVVdNSnUiSUVxXExQXEpzJyExOVA7WDkjU2gzSUdpNixAQ2E0aGBnZz5zMW48Yj9gblZQLGhRQzkqSWVxKSNRJE0sJWZ+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDExCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTIyIDAwMDAwIG4gCjAwMDAwMDAyMjkgMDAwMDAgbiAKMDAwMDAwMDM0MSAwMDAwMCBuIAowMDAwMDAwNDU2IDAwMDAwIG4gCjAwMDAwMDA1MzkgMDAwMDAgbiAKMDAwMDAwMDc0MyAwMDAwMCBuIAowMDAwMDAwODExIDAwMDAwIG4gCjAwMDAwMDEwOTEgMDAwMDAgbiAKMDAwMDAwMTE1MCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzw3NzcxOWU2MWJiNWQ1ODE0ZmI0Y2M2OTVhNjZmMmRlYT48Nzc3MTllNjFiYjVkNTgxNGZiNGNjNjk1YTY2ZjJkZWE+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDggMCBSCi9Sb290IDcgMCBSCi9TaXplIDExCj4+CnN0YXJ0eHJlZgoyNzM2CiUlRU9GCg=='
+  };
+  const names = {'savillum':'livret-savillum-PetitChefVincent.pdf','dulcia':'livret-dulcia-PetitChefVincent.pdf','faludhaj':'livret-faludhaj-PetitChefVincent.pdf'};
+  const a=document.createElement('a');
+  a.href=data[recetteId]||data['savillum'];
+  a.download=names[recetteId]||names['savillum'];
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+function dlSequence(recetteId){
+  const data = {
+    'savillum': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtT2JsaXF1ZSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyAxMCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOSAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAyIC9LaWRzIFsgNSAwIFIgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIxNDYKPj4Kc3RyZWFtCkdhdTBEYWBjRHMnXSZYOj88OiFNQ200b1pHM0AkNE87IypfVUxwPjM2VTxKSi4rNzdOJVVcLGo1YDI5dWFKdDs5PjhBc19pU3JaUCFLb1NDOSh0UFMnRSdWW21zXktIKCFXJGlJR3JaQSIyMTFwaDRNZjxBdUorYlcnak10NnBgNS9LKGdyTVBjcHBEODRYS2ojbWxZc1JdPW1VNyo4cidPQ2k6MFRMYWdNSmw0LWElWVUmck5cTl8lZCxfTWo3ODd1SW1BbjdYW0FiUzFSI0hKUU5HVz9UQ1I0VkcoNz9UaXFXOUJTXj0pQFBdJUBmIl5gVytEJ1BPJXI2MlBwI0BNMjolSU5TWVRvSFEjOktOYFB0MitkJylpX1dFN2Mjay90PjY/RjgyTldpPTxOW20hLW5Fbm4zUClsQ0Ngc2s4ajk5JGU7VFNuSlRtQ045NXRDUGFQO2ZGPG04UStBUFx0PC9bcWhGQjpcO0tNYjNAPEwvYENWTlEwV08nQk9OO2JsKSVdKThyTFxUU2tqaDJgREEuWkNkSU8vYERrKD1eNVAzS2lYcD8qSileKSE5TE47L0BYL1EzNWQqYFI4ZD9pPlMiSXQ1LVhmX3VSIyFec1InPClFNFYvXVwrcUAhKTtsSWFyN0ZKNGBKTTgwZixyKlNVZVpkXUFMVylqdEJyMSVxTlFUVz1nR0AwdG0nT2dlOHAxVlA+OWZEZmo9PTlxakImc0VcamgmOFNgODxdViZzaVxwJl8rQEI9VDBTVkJPZGMwUlk7VDRFcl1yPFkjP1VLVld1Q25aJl9EXnMkUlpvY2VkYD1bV1U0WFpLQFZmXCEyVDhEZTBDTk1AcWwyI2dBOF9ARSo8MU9HSkNfVVBkKmYqVjhYOGRmO1w4aEhlRyxQcCpFOWtoRztDXTIzKGI+amhhaDpmVS8zYy9kM1xRO2thaDg8Z1NlP2xLJ0NbczNHSFk4VixeKWpSUiZccl4+NCtfa2I9cDJSamdnVUArbHVxLlBtPCpjZkgodTZRTXBeTC4hM1BYPU41bCQ2RlRbN25aYlc5XiRpS2UkQjUyQChTTDVjZjhVLmhOLDZlJjY5WEk4bzopZENRMD85KHFuRmNpcXJoNSwpJWZwPklVKVg6UShJKXIzSDUpRlRVc0BbK2QrWEBFPyJHZT8xXkpJXGVVPCo1SWxdRkNWOkRrV28/NXEkW08sV09gYWJVS1ByNylQL1A7ZlthSzNSbl9HWzdLW1g0UlxtQjZxKFh0ISluMksuOyFqXFMkNSluOSZNay1FJ2lnKDdzV1ZRLGFaXWxDK2dvTEU8b1NHMC5eWkpBS3QidTZTOVtXXFlzTCdpLTdALzgrNC1KNGAjK2RvKWUoPztvQilyP0UySmRjb2tDSl1WM3FzcjlKTkV0KmcwQ0E1aU9DUltuSidKSDZnSHJMMkQuZnE5PjxQVCRUR1VdcD1faGcoaWRHI2hGb2MzNCxFZkdWLHBycnBKXHJKO2pKbm4vYDwqME1UWjZvSyMkWV4sUlhHTmFOXitEcGBoYTA/XTVfXm9bTD9yJmdpNkRcP1guSFMyVTloIV4rMV9CYjlHMW1IVE05V19VdGk9OjNZdCppc2NWbl1lJDQsazsldTluNXRydVFcc0lxRFVUUkhFcyxgJDNoOkouNihgbTJyOjhRJmhIKl1ZbypFU2UmQUVjVjdMRkxMRnUxYytRKXNMLjcuUnBWZGhkZlhVNk4hdWBSXFRvZVNtUDQjSFVvLldPND08LjBbLVopVUZOOEYuP1JrKVJwLVNEOjxZSlxlTGUyTHBKbCI4KDs5WnMxNGc0LVgqdSFBOEJAWE1HITZqSDJpLitMPG0+W3JkNVsza0FORV8jZWReRV8/W00pS1tiLE5GMzFcNzsnLUI8QDkvLylZL1pVaG9OXEUxYT1NMUhrSCd1cCdDL14yV0ZDIUosMC1QOV9DaDE2JFwiT0lRWGlyMzFWRHM2N0dqZjQ+aVQiLmoxNjI/PGRXJXRcMWwlbmhWdCViZkVIPE81SjhAXkA1b3IjVDAqXllPRF4tKzZfazchV1ZrdDBAJ2AnUT5XKnBhRlVoUj4nZzBYc1VjZE1kWERGPklsWVwsMGdzXCRcKidTaEMvKydnaF4rL1VNWClHV089aVJUTyxbcCtbI0xnS0s9SC1mLy5dRyM/KjFbMnInJExPaD0sSCRRWi9ZQD04I19ZJWJcbHRsSnBscCFaJTZjQzxYazhmKmdXKkw+bVpuLCRYO1VpT09EL2dLU1A3QUwza1I5YldYJkgrMVYmLG1Ub0xrQz9xYVhIUDpmYWwtYiZVMSVkWm4xSzVOOjNqKmVgJShZckEwOUVgLWhCUjhyO2RgaHVyIjM4RUJYODE1LV5NbiFYKmZ1NTVraWYzS20zVWdcK1I3aGdvZzRRNzNCNElhTUAvL1pwPSQwbS08Z3FxclxPdSk7WSdNNGxNWFcwPj41PlY7LmtsSGhcOWg3PToiKmk9LCpTTytTNzhtdU5KbXA3aWouZEtRX01dQWVwIlNESSIsbiJEMy9UZyVtOUljZihQWlxBY2Y8NlJfSUI8KHA6ckg+VyRdbTJTKG1wPFRMJjtvZU9CNjQnMWokPCRFXloxOTQ2ZCU6Vzs+WVNmJCRQb2kiblV1cigmJSpAalBlcEtVV2pmXkQzK0UhXTI+LkFEOGVWZz1fbHRiP0xuIiZocFdkcyVuMkYwLjA6JUg5NyRAcl44MHNGJltrKWcvZVBcTExuUz1HaVo0Q05SXkBQXFowYFkkLCo3PUMnWm5HMDJEYlZYLlokUWxVVVY5IjJNUFdcSmYrXGAyYHJxbmlVLyVGY01lIXNcOGxsfj5lbmRzdHJlYW0KZW5kb2JqCjExIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDcyNwo+PgpzdHJlYW0KR2F0PSg5NWlRPSUpMlU/RTJSZ15XcDQwOzNkL0QlRlApPSkyMSFFYVpeJmdlKzAiWS9JdCpcbS8hJVprMEdvWEBuZyFnaSwwPkFwX3RzRD8iU2BoT202KFFrK15QNTY2cGdlXDUwKEtUXl1wVWNgLlZBR2NyOlpqUFgzKEBtJTM+Y1ciPmRjODdAPiRQZWRmZVRXdGA2JVohdF03aFVqPksyWDBvMz8/JFFsOUY4UG1YdThAZG07JzpFQ0BaLUFOaEF1bDdsY1BNRTVNWj0mNCtOWW1ucUNkUic3IS9KUltCV1wvZVdqUDwuVWxpWTBWTHApbTtcYC85QFdJOi9LK1tRSCQyKVQiaE9wWVs6XEtGdW81NEcoKDJKcC5MMFxLLyhsX2FZYVRTYmVhZXFyXyhsMTJFY1AyYCskTytHVjJUOCY8S1ZcJzlHKjE1V1tDIyo8JWoyLzZkQTFPLW1xNkdcWDx1VE11PiZAVTghXFVcdEs6UUY0JTJtaG8sSHI2b1pFalw3Ui0mMVtdK0MsbE9eTiQzM1MtaWRcR0JOSExzLGE5WW9PO1NEQFhHQERcXEBxaWMkWTRJYT5kJSQvWU8jVE1UTl1bPUJXKHBhTDMvMDZmOTllNU5QP2ArXz4vb1VaKVtkPT87TkIwXi9maS09Wi06dGNnST0lJGkkSE5tZ0ctWlBvPCZqImE4OCY6W0tfVnFCL29PXWBiay9bSlNYWiptMkFbb1I7QlhjaEYhOydcIV4lSmNcPiIrPGErOjhZPCovTloiak1vYStRVlxQNDc0JnBGMy1ARTZtRDtZKWtCO0U5YzRsIzFddEc1VHBHWCMuPyZocEkjYDFAST40QFdpRidiXU9sSlIkO1BXIUdhTWM1QVNUNiNwS0QyZiJMNC9acDxxLycmdGZlMmFPZGtBPypOcGpDZCVtT1k6QSMlcCQqZVotMGRZJEhnJi1aZTh+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDEyCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTEyIDAwMDAwIG4gCjAwMDAwMDAyMTkgMDAwMDAgbiAKMDAwMDAwMDMzMSAwMDAwMCBuIAowMDAwMDAwNDQ2IDAwMDAwIG4gCjAwMDAwMDA2NTAgMDAwMDAgbiAKMDAwMDAwMDg1NCAwMDAwMCBuIAowMDAwMDAwOTIyIDAwMDAwIG4gCjAwMDAwMDEyMDIgMDAwMDAgbiAKMDAwMDAwMTI2NyAwMDAwMCBuIAowMDAwMDAzNTA1IDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDAzMzdmYjM1MTAyNWFlMjdjMzIzNzhkZjU0ZjgxN2U2PjwwMzM3ZmIzNTEwMjVhZTI3YzMyMzc4ZGY1NGY4MTdlNj5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gOCAwIFIKL1Jvb3QgNyAwIFIKL1NpemUgMTIKPj4Kc3RhcnR4cmVmCjQzMjMKJSVFT0YK',
+    'dulcia': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtT2JsaXF1ZSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyAxMCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOSAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAyIC9LaWRzIFsgNSAwIFIgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIxNjIKPj4Kc3RyZWFtCkdhdTBEOTY4aUcmQUokQ0NlbW5oJVJVNURwPGxOTFZpUVxgYF9nZ0oiZWY8QykyX0RnRTE/aydJTEFzZC9fZFNyOz0xVlshNmA/am1mYGlKcF9FNEhZcEIwWzo5V09eJnNEQlksYmNFVXEpXlgsKys2OWIiKGBbLyxhWic3MWVuLjgtVFNvWUVaY1NRPChfXydFS2pCNW5qbFchSTA+akZnYS9aaSZqJlZzJDFBdV9vP1pEXSNhbzcrVC5hbU9hZFQ2K2VZUy42QkE6dW9VaS9zbkohZU4pRkUxbG9rYGArVTtnJWBnOTpDQChxPWpPSC9kaFtZSkRaLElYKmI3OF9MJVlJK0N1SjEhb1Q3aiU/bC47S2gmNzkjY0FKb0hNNmwsYFN0Wk9KOylDakBcTCFrQ1BzJltsSywlYTw3bVRyYCNZNV5HYCMnYCZSdUJuIUxxNGRPbCIrbU5pSjxfPFIrQTpaRVRjbWxfUztXPkExVSREIlEjW1sqVyo2YS1DTkxiPG5YblZAMWI1PnJxYj9lWVN0X2ZycTloOCcucywlKDNxNWJHUE03bm5dTSNUWUwhamdKTyVaPWI9Pj4sX1FHZEprMm5EayZnLmI7PDliZy44Jy5SYkF0JHA4S1lGb1ZkWVo1TTIzUVc7dGBMQGtVLVZBI1dCal5rME5tNFtXKUdaJ2dcanFVL3IwZ0w5QTZUJDY7cEc2PDc3JzBkRlcqa1ZdJilaPGgyNG1CK2U3Ny5xY1oqclN1KVdTX2krRTpVLF0yQzRjT1BXLUokUjM0SjM4MTNTQFMrMDZFMTMrQDFxaEVAK1NjYF84JlEtXyYxZ0lLXlRNMEtEUyU5ZWQ2YjkxdW1XQThzWVUoP1pEJSFzKkQuVkdhVF50azYyUytLaDtKZDpVUDB1ImxtOm0iOl0kXGlfXVk4OlVsR2E8NGtJUzhDQk1WRk1yUUZbLlhfRz9mP1BTIjJjYScnVW0mVF9QNiFuZzJCK1Z0OSNCLDNcYFtaY2hWMEtwcjNkVTdANS5pWmxEV2lEXSYkby1URjkvMDBLI2plcykjOG01W0AsdTUoYDdeSDFkNG8hIzEudSpFTG4uJiIsVlItRS9yV3I3SS83TWVeR0JdTmwqcFknYFpQUkV1VFhtMFUuMWktZlw4XD1uYmhjQkMxJ2ZhZktEP2pZYG5oYUZtKjc4OmokMDAlU19IR1dTUmByYmt1bmxgKkVDNjZyJiNXQldJXi9xR1hXLklmdWg7SDJxaFBkQGdkKXNkcm1LRkRnN2tlYlw8ck8nLCJES3JLKERjWDxOSUNrYlovXzpCa042QE9nckU1TyNCPC86XWRBJTx1OVlsR0pyakVdP2lAIm8haV5SIyRTJ1tYdXIlJjlbQC5ddVA/XnJdTCooTmA6ZUAmZ1BwcmZRJjQiI2VyIWA1YSdwOTlmQVRYMl5pSWZLPmInVjJwUFRBRFc/O2VZbElQTlhfU0BGYGkrO110RFVoR1loPi8rUzdDXEhoQ1Y1PC5xUENlaVdGKWlfajokXU9xPjNxRzlsRyRYYDVOXWtiVUpNKTRDa2o6aWBpUE5AdCkmQmo5JDtvajtUciFlaE4pdC8+V00uYjptP2kyMVRMYTleIyghUlBocjcoUVdEWiRra1dVTTcwJWgla05dI0smMmcmLVZaVVt0SFMtJmBiNVRIWVZNXEhvUWEwQmVQXXNsL1BDPEpQLUpgPDctY1QnKkVtSSdBNE5hKUJNMnFxa0FoQTgiOTQnQicjJE85cTxfWnJWc1MmWnBoYD9xTlpbYkBYJzw3LGM9NlkpN0dwIlshazw/W29WXWRsOlwuanRZQDc6I0k3UlFFYEBrW2w0SGUkL1JsRXAsJzlMTXI3VkROKWQ2MjRXVjE/UjpfZmImQyRBNjljTSlZXTlKXk8oPSxrRS1IInMzLnI9L05jTz5TQ0soQk8/Rio3TytMXVRNVTxNW2FOQiQ7LihcWy46LSFNKCkvczFiX0JTTF9PLUwhQWxkTEZKKiYnay1yXGIpYWRbSlwoWy9VYVA8UTE2WDNTNHUiQ3FBJCJmcUhmQ1E6QENXTkVULnUqcGBrW2Qqb2EpNFtoMzI5clhWSTxOWVFJbjtkKDAoXE9BYWMlTyJpbj4pOzFPYnBWTSdSYTc4S1dyQWxoPCpyUS8+cnR0LVllMy10ZF5tJjJDVGJGaF9VKU5fYWpvJDxca2QhPmw0LkdfXlVVTDprTSYpUzA1UVg/WG0qXyxpZEEjOWlYLVEwXSxraElbRjEmWCVLImQ5OVFvLytgciRvcClnVTEhOWpbUjIybCYzckckaCMla1ctPylqJG9UN1ttMS1cN2NSVzItLCsrT2Y1dSIrNz4oI28ndGkyLWs1c2hgXjI6bklONUU/biRTTW5OZ1Z0SChJX10tZ0wuODcxYT90RVpbcD4nTU1lTTImSFRYWz5ZLjc2LE5qailjKT4/OTFeOT42MjVobl5fUDw1Rm0jbkQ1KCcqU3FJTGcrMFldKzc4Q2IjXUsxTm1xdEAvOk1YOmk8MSNhKmdNSjM/R1ZYIUk+P2Iwb3BRI2ldMUBaNElQdD0qT1crU3AoLEtpcWZNM0cvWG1SOCdmQDFGbihaSF5ScTwxUCg3LDB0ImMxTlszQF4yVWpYJ2pTb0gmTmVtOWRvVVg2aVM0UVVwa1FYSGY2Mm05OiY+KmdVITw+YXBZdEhAP2RxSjRGZ1M2K0FCXU5FSmMvRDYqQFkhOV5YQ2kmQ3FaKXJMRF9FcHEpM2VUZFAkanJfZDNxKGVNUmJvRm10Mjx0YWlwbk9ga0otOmgndF0kSkM0YUExbDNPSmsjLWJObSFTWDplVj4pOkwwdUs0M0c/QltHL0FeWT00ZH4+ZW5kc3RyZWFtCmVuZG9iagoxMSAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0gL0xlbmd0aCA3MzYKPj4Kc3RyZWFtCkdhdD0oZ01ZYiIlIjdrT0UsVCQ1V2spPz0qayxQdTNjJTBNKUxdYmRrOiE7M2hraUMhbXVNTCpqZyRpSCJzXkNwRiRxJEhVX2xwVT1UPiFwISQ+LkxJcGcmT1VlPipZODReTTNrOzwjVVolOGwzMGVxOGUxdEA2c0FUMW9jcW8+aDUpSGlNXSdTWmxmKTtNSiJTOyQnQTcjW2okT2A6LjwoPCxrIlU4LDRickM6LFJTUVNBWEZIQTdnUzwxNlZSMUJWIUhkI1RDVSlwR3BrLjBdYWVqNCIvMEdjSWU/YUcnNGhbOWcnIy4oMjQ6Zk9QZT5gazxGNGV1amFEYm41aWA8aUc/TFQoNU5LRmlmT0MrYD0uJ3VZbyQ2Kk9DO08/TjJ1MlUtRHJcU2w3cz8xWSpiKEljImMqUjIkND8uJS9FPFloN2g/O1dsal43XWtCMStKby4uLF0sQnJaVFQsW2hxYC8vXzJpS01CcyUxLmgtYyZZST8jRU8iNHRjP2wuPGY7YiIxRCR1Q3RqbHIvWD1iX203dWNAciguLVgsXVZmaylsLm90QW9mZkRGTkEzdWVrMT1GUzZIM1stO3Q9XzJSS1NwYG0xaFlLTzM7IWhsKEtQLENbVSUvK2kiSUw4LUJsRzxXNDxGaCshJ2s8JkUzJ1FNWnBrJW5vYC42bSNCNmklZWtHZkZKZTwxYzdNQChpWkBiWGxeZEAiXTtkanUzKF4nXUJKK2c+bCpmVnIxaSgoKWZtM1csMmtXNCtXQ0pWPDAnXD5TYURTZUNGYVtPRjVZQnFbazEqZkZiMTZjYG1KLEojVVQvdDlSSTVXXlQwSnIxcUspZz1FXyhpVVZZcHBBOGtsUGJiNEQrKFxlQERcQ3BuIyU9KDdVPCYuNzwyTUtybTphUV5bIStwSCRDcGZHcEshPSozcnJlTG5iVkdJbiQ+NUZycTo3X18lQSNbPmBUI0xRbGteTV5nfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCAxMgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwNjEgMDAwMDAgbiAKMDAwMDAwMDExMiAwMDAwMCBuIAowMDAwMDAwMjE5IDAwMDAwIG4gCjAwMDAwMDAzMzEgMDAwMDAgbiAKMDAwMDAwMDQ0NiAwMDAwMCBuIAowMDAwMDAwNjUwIDAwMDAwIG4gCjAwMDAwMDA4NTQgMDAwMDAgbiAKMDAwMDAwMDkyMiAwMDAwMCBuIAowMDAwMDAxMjAyIDAwMDAwIG4gCjAwMDAwMDEyNjcgMDAwMDAgbiAKMDAwMDAwMzUyMSAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9JRCAKWzxmZDkwZmU3NWZlYjBkNjQwMDUyZjM2MjBhY2VjY2JmYT48ZmQ5MGZlNzVmZWIwZDY0MDA1MmYzNjIwYWNlY2NiZmE+XQolIFJlcG9ydExhYiBnZW5lcmF0ZWQgUERGIGRvY3VtZW50IC0tIGRpZ2VzdCAob3BlbnNvdXJjZSkKCi9JbmZvIDggMCBSCi9Sb290IDcgMCBSCi9TaXplIDEyCj4+CnN0YXJ0eHJlZgo0MzQ4CiUlRU9GCg==',
+    'faludhaj': 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUiAvRjMgNCAwIFIKPj4KZW5kb2JqCjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YxIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMiAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EtT2JsaXF1ZSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjMgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9Db250ZW50cyAxMCAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db250ZW50cyAxMSAwIFIgL01lZGlhQm94IFsgMCAwIDU5NS4yNzU2IDg0MS44ODk4IF0gL1BhcmVudCA5IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago3IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgOSAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0F1dGhvciAoXChhbm9ueW1vdXNcKSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9DcmVhdG9yIChcKHVuc3BlY2lmaWVkXCkpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDI2MDYxMzE3NTkyOCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0IChcKHVuc3BlY2lmaWVkXCkpIC9UaXRsZSAoXChhbm9ueW1vdXNcKSkgL1RyYXBwZWQgL0ZhbHNlCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9Db3VudCAyIC9LaWRzIFsgNSAwIFIgNiAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwIDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDIyMzIKPj4Kc3RyZWFtCkdhdTBEOFUmb0kmQUokQzlNXnVHQTsxKW9rKkZYcFJQckgnMj04M3JMa0klYCdJZSojUFEoRighJGshWU9dPVdiSVEhJSJuOFhiNCMlNkJLMC9OV2wtLD51Vl1SN25RRUw9dCNIJmAsbiVyYTZgXGlqTmliXl9jQGJbVWpOKyQocV9AVStdKyVlZyk+K1pQR1g/NDtpZS9IT3UyI1h1JUpRTi9AKmdqb1A4QkV1Z1NJY05TTG5MMjlFOElENTI+My1MI1koYW8zPnVkbS1cUTAjYTxqZipoQ25ZSjE6JDdBVUNcWnVvLTkhVyghTjRaciZGXk02STBkMzlMUy1lWEc5XyZkJW0/Ty5wcVI5bmkjWldGOyUkZFVrZicyOT8hUmkxaCk1VkYmNmJeJkVhSHNJcC07TSw8dUgxbFtIXG4mXnVZPlo5VDFiTClcLWVrTSY4PWtxaj8vRlEkZkBMZDlFInJrc0Y3QjIxPzNkNVwqVFhsP2opQFdvLVFfSEE5YUZfJkdDMUFJQCVhRHN1U3U9I2A1ODkwcVpFVDAvKWxMbmF1VyM2M1c9RGIhUD42aWgyaSI+MW5caS04TiU0R0wnLk5jSEBRJCFuMCk7JiM0VjE6WG4/NSczPkQjYWJqSihsRU9zPFpObiVvP11tRjcuTm5pLGhEXzo5OjZHIzAmUkVfVjFSQlksTTEjRClDI14xKWxxcTElRmM1RmElOzhjTypbcD0xXGdaJSYwPi0hXVs2KiMkOTdwRkEtdDtwKU1IWj5mYF9LTUAySTNBcS1DZnUrYFloITRFIWk0LmVPY1hYVSNGZSZnPlhpLmdudTJDTCVdOUxrVGU2MkdiM3RibC9FaV5rMSQ4VTAhYy48Vjc+WjxsaiNuayw9dE1DLWlfaW4+aV9XNkRGdWFsUSdDZWsrdTw3RlBDcGVsVTxvMHI7PiFXSHRxNjRYO2JFMDFgOEhfQ29GW0VqLi1UckcnVSVIVURMRT1LUlcxb2E3azdbKC0tLXVeS25VZGVhNzg6JTslXlI3S2dVMENpb2gyKUBnL3UlZVMlQCFyR0c7bkI3Uj0uYm00QCpoOzAvXztRZXQzVWtfM0M1JjAvQ0wtIXNGLDk6cz42ImcpXnRuMFohLnB1PiRqOlotSERNVShPLEtwYUdXakpYO2FNZ24nLCI8cyRJVCxqL05cdE9acmUxL1lgZStMPWRpRCpbK1IyKSE+L21HPC9SQ2c+RXRfUGEsWS1LanJQNEEnaHQrZ14sQWsocCsjaUNmNV8zUjQuWEhscmQrXDFuYlsjMT03WEJCPV01IWRaN1ApaDErczZCVkJnYDpFSUhpXisxXltBaERROjBBbVAqUE9tJzN1RkNpcjBdI3MpcyZsJC1NNihYNXJbWyo8XlM3MFguNzhrLz5hLlU4QlBzdXM6cDk1I2dUUjFWXzUjI3JwO1g3S1lvW19sIkVuVCYhXVo5ciUmZltAaVtqUnRIPyQ7J2MnUWdGQi5xMEdYN0AwdTEpQjY/aVhjLFpCLm8iVFZaXkssLVpMREFGX3RgMDI1N2ZyMTkoYlRPbmU+OyYlXmwuLm1UXyReT3MxRCFtIiRkNjo7SDZkcFhLQ3BkMUBqTFl1T3EjOiI/U1cyJFVLajc3ZVBpQSlVOzZsb2ZrQ2FXMjtgZmdeQiwpXTgncUxYNVRwMkthalFMVHVRSy0ydSlKKEw4WlkkVy5TPEhnMDVuJWk3RkhKWkN0azVKPU9eW2FmI2ssdENmJUtNT2dpMF43RUo0NydHYiJgQ1tqPFNBOFBbLGtoLSZoU0U/ZztPY2c/Oy9XaGNSMkVsUiYyUUZwKl8sPXBSR28qZDo3QDZlM3FiRzEyPldJT3UxLURlZm1rSE4qYGQzWmkvJ2ozWDQuSixPMFUpMVwldGRMaUhLSk8jUFI2STo/OCY5LnM4JEopb183VTk8RVNjYnQiV0dYRXRANSZVaWIkQj9ic2spaGdKKHBoV1hBMW1BQUcnSzVCW1ljWVlETHUpVXAxdDpBY2BmP2hwZCs6MVg7dDUmUmg3N11uXGg0Z1drQV9xZmBkLnRmXGlXSGFmJzJuN2tYVidLOkVqN1Y2cFtuSSQ0Qj5fSnJxTSc5anBUVy1mRiVZIVFSSnBMX0khckdWIipbUk05I15qW109OUNVaVRhLjBvImhFbkwlcVYySS5LKFtrU2JqL0dEKUB0YjM2QD1PRGg8My9caitaPyonL2luPydNaVImWDNBOlA8RHVmKkI8cCNDbE8zW0BZKl8hYzJDQGhnJEU3P0AxcStoP1g6K1NrbCQ0b1FSUTsvLC9iPkdtJG9MbG9KNU47M05ASzhbVyRsTGpCbm9XNGglPCosKDEmPTxZLUZcbD1bUWFVamU3XE1rakg2b1NdQCQyYFw8YGo6M1JmNDhWcU8uaSFORE5abURZamZpYjw7YHJAWFxEN0QiRThTcSsvZnFjMzBbP2c9RC8hPTU9cDJFLzFvQS1SaUsmQSNkU25EP1QnUSpIPVdgcUEnTTduPXQkMUZObDFWbkFGM0ZeYyFfJipwPkFFW18lO0FRX05SRFJUJmBDIldEPElPRigjIlk1WipqQ0wnNnFjU2xbIiE5OjBoS0cjRyxyTDopNztzRzhLM3BjNEVsc0hUcT9gQWFTanAhTihuK1hyXXBsK2NVJDNCTlpaTzY2WFViWkFQTygtJkZbL1hIVS45bW0iaiMiRS9HKk9lJjFCTUA7c1svWz4nJidsRz1IYTctLE8vVThIdTFwQFVqNVI8dChWQE8xXGA/NzNoYGVcZFMiIUNtYCI5Zk1rbDJqU2YsM2dPRzNPOFhQKDdzIztmPThxLjdfS1NqJSUuNjw3cEQzSyFUW1FcZElGKTdyb0ghbEVHSzlXdCxobjw7bXQ7aGxjIlEidT03SjdsIVlJbkZcODFgUywhYDFPMjQzQDpkMTRubSRvbihvQDpiN3R+PmVuZHN0cmVhbQplbmRvYmoKMTEgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggODQ1Cj4+CnN0cmVhbQpHYXQ9KWdNV044JjpOSD5SKGZEWmlxTlI1SVZiYVVnOF84cTYqITMxYDxDMiZNVF87WWRhLkJ0QFRfJ184LmpQWnFqXE5HQXFoMC0nSkomOTdpQipCI2FbSVkobComPGJUZTBeaHImUmNxUWpXbztebkdoWHM/UVcjaClcSD5tSWk/cTZcOksoKEolbVJLdT4iPmQrMyMkZXQ3ZmQ/Ok5GS0Bma1M5JTE4Li1COGdqTEw4cUNvSUp1YXIzQTdnUCcxaDM4ZnUzK3BnI0ZyKyViNzJUcDIzXU1lNnBPPyJFaVxqdFpeR0VpQUJfZy1UJTQ5a08iTixjMUdGaT08YHI8dDtiJEtNdFlVSWY/NU4rVUQoSVQ6Z0YuJjFwWDtPZUA7NGtYLzYsW1ktMSYnVW9xNSIuU3QwRChnP0FXIkwmRzkxIzJBJzExazI6P1hlQlgtMzBDbXFsJl1JNkA3OG5MTSFiTD1FWlhxa0MwVSwwcnVQZTRZQ2FeQ3U0Xi44S0BwIjcpIUFKajJcJDs4c0ktZTVmdTpTVzJvRj5KVlBOJERKYSUyLD4oYSJndVkvJCs5QD1WZm5YVEpVPilhTkNmJGBXRVFoOmlvSmRZJ2E+PkctRVdjY1ZNZy9kKjFdbmU6TjkiaSktQDBYY3MpLkVOZmxPVDI2QnBXYmtAbmpEI2wyYUlRQCJYTTRZQDUwKTY2M10rc2liW1NAJTFuK1UwI0pzV1hSOnJySzZSX2YwcCUpJk1BTDtldHQuNnJbVVE4MnNELVJPL0hfKyZiU2k1dSlROVRLMFkzPDM6SSZWLXFAcSElJjJFNl1iLE1RJ0FEWVNiPyFYYltaQDM4ZVsvaV4uKWpUTCprdFldMEFDR0UjTi9GIjAnIXB1JTMzbFlWNzo5dWJtW1FTYkZJK0xxT3RuSic5IkdbMSNLW2c8dXQwL1glOypWPkpkNCEzQCVGP2BoM0xbaj5eRUByPHRramgybjNoQF0tN2w4Nik2VjgzNWZkJDUvQ20kb3RXPChtTlJHIkM5L0BIKmheLkUtSV8+WztWXVBfcmBGKlAsKmd0RmZnaVZMJT4lWWMmOCM0IUE/Q1xOTmY5Rm8hRERJM29UcnJEcC9lQ1h+PmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDEyCjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTEyIDAwMDAwIG4gCjAwMDAwMDAyMTkgMDAwMDAgbiAKMDAwMDAwMDMzMSAwMDAwMCBuIAowMDAwMDAwNDQ2IDAwMDAwIG4gCjAwMDAwMDA2NTAgMDAwMDAgbiAKMDAwMDAwMDg1NCAwMDAwMCBuIAowMDAwMDAwOTIyIDAwMDAwIG4gCjAwMDAwMDEyMDIgMDAwMDAgbiAKMDAwMDAwMTI2NyAwMDAwMCBuIAowMDAwMDAzNTkxIDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDFmMThiNTc0NjdhYThlMGM3YzVkYzBlNzEyY2JkNTkzPjwxZjE4YjU3NDY3YWE4ZTBjN2M1ZGMwZTcxMmNiZDU5Mz5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gOCAwIFIKL1Jvb3QgNyAwIFIKL1NpemUgMTIKPj4Kc3RhcnR4cmVmCjQ1MjcKJSVFT0YK'
+  };
+  const names = {'savillum':'sequence-savillum-PetitChefVincent.pdf','dulcia':'sequence-dulcia-PetitChefVincent.pdf','faludhaj':'sequence-faludhaj-PetitChefVincent.pdf'};
+  const a=document.createElement('a');
+  a.href=data[recetteId]||data['savillum'];
+  a.download=names[recetteId]||names['savillum'];
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+}
+</script>
+
+<!-- ══ MINI-JEU OVERLAY ══ -->
+<div id="jeu-overlay" class="jeu-overlay">
+  <div class="jeu-box">
+    <div id="jeu-content"></div>
+    <button class="jeu-fermer" onclick="fermerJeu()">✕ Fermer</button>
+  </div>
+</div>
+
+
+
+<!-- SÉQUENCE SAVILLUM -->
+<div id="s-sequence-savillum" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>🗂️ Séquence — Savillum</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <div style="text-align:center;padding:12px 0;">
+      <p style="font-size:1.05rem;font-weight:bold;color:#1F3864;margin:0;">Viens pâtisser avec Petit Chef Vincent !</p>
+      <p style="font-size:0.9rem;font-weight:bold;color:#2E5496;margin:4px 0;">Séquence pédagogique complète</p>
+      <p style="font-size:0.85rem;font-weight:bold;color:#1F3864;margin:0;">Le Savillum — Gâteau au fromage de brebis de la Rome antique</p>
+    </div>
+    <div style="background:#EBF3FA;border-radius:10px;padding:10px;margin-bottom:12px;">
+      <p style="margin:3px 0;"><b>Niveau :</b> Cycle 2 et 3 — CE1 à CM2</p>
+      <p style="margin:3px 0;"><b>Durée :</b> 4 séances — environ 3h30 à 4h</p>
+      <p style="margin:3px 0;"><b>Disciplines :</b> Français · Histoire · Maths · Sciences · Arts visuels · EDD</p>
+    </div>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">1. Présentation</p>
+    <p>Séquence basée sur la recette du savillum, gâteau au fromage de la Rome antique, dont la source est le <i>De Agri Cultura</i> de Caton l'Ancien (vers 160 av. J.-C.).</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">2. Objectifs</p>
+    <p>– Découvrir la civilisation romaine par la cuisine<br>– Lire un texte documentaire historique<br>– Réaliser une recette en respectant les étapes<br>– Établir des liens entre passé et présent</p>
+    <p><b>Français :</b> lecture · vocabulaire · conjugaison · accords<br><b>Histoire :</b> Antiquité romaine · Caton l'Ancien<br><b>Maths :</b> problèmes additifs, soustractifs, multiplicatifs<br><b>Sciences :</b> phénomènes physiques · alimentation</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">3. Compétences du socle</p>
+    <p>– D1 Les langages : lire · comprendre · vocabulaire<br>– D2 Méthodes : organiser · protocole · coopérer<br>– D3 Formation : sécurité · responsabilités<br>– D4 Systèmes naturels : phénomènes · transformations<br>– D5 Représentations : temps historique · civilisations</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">4. Séances</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 1 — Lecture et découverte (45–60 min)</p>
+    <p>▸ Mise en situation · lecture collective · frise chronologique · trace écrite</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 2 — Coin des activités (45–60 min)</p>
+    <p>▸ Français différencié : CE1–CE2 · CE2–CM1 · CM1–CM2<br>▸ Lecture-compréhension · Quiz · Maths</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 3 — Atelier cuisine (1h à 1h30)</p>
+    <p>▸ 4 savillums pour 28–30 élèves<br>▸ 2,4 kg fromage brebis · 320 g farine · 24 œufs · 560 g miel<br>▸ Pendant la cuisson : dictée audio via le QR code</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 4 — Dégustation (30–45 min)</p>
+    <p>▸ Dégustation tiède · discussion · production écrite différenciée</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">5. Différenciation</p>
+    <p><b>En difficulté :</b> lecture guidée · images-support · binôme tuteur<br><b>En avance :</b> recherche sur Caton · exercices CM1–CM2</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">6. Évaluation</p>
+    <table style="width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:6px;">
+      <tr style="background:#1F3864;color:white;"><td style="padding:5px;border:1px solid #ccc;">Compétence</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">Acquis</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">En cours</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">Non acquis</td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Comprendre un texte documentaire</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Se repérer dans le temps</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Résoudre un problème de maths</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Accorder les adjectifs</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Conjuguer présent/imparfait</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Participer à la cuisine</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+    </table>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">7. Ressources</p>
+    <p>– Caton l'Ancien, <i>De Agri Cultura</i> — BnF gallica.bnf.fr<br>– Arts visuels · Géographie · Sciences · Langues · Théâtre · EDD</p>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+<!-- FICHE SAVILLUM -->
+<div id="s-fiche-savillum" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>📄 Fiche enseignant — Savillum</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <p style="font-weight:bold;color:#1F3864;font-size:1rem;text-align:center;">Le Savillum — Fiche de préparation enseignant·e</p>
+    <p style="text-align:center;color:#2E5496;margin-bottom:12px;">Période 1 — Antiquité · Recette 1/3</p>
+    <div style="background:#EBF3FA;border-radius:10px;padding:10px;margin-bottom:12px;">
+      <p style="margin:3px 0;"><b>Niveau :</b> Cycle 2 et 3 — CE1 à CM2</p>
+      <p style="margin:3px 0;"><b>Séance 1 :</b> lecture et découverte (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 2 :</b> Coin des activités (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 3 :</b> cuisine (1h à 1h30)</p>
+      <p style="margin:3px 0;"><b>Séance 4 :</b> dégustation et réinvestissement (30 min)</p>
+    </div>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;">Domaines travaillés</p>
+    <p>– Langue : lire un texte documentaire · vocabulaire · grammaire · conjugaison<br>– Histoire : se repérer dans le temps · vie des Romains · Caton l'Ancien<br>– Mathématiques : problèmes additifs, soustractifs et multiplicatifs<br>– DDM : aliments anciens · miel · abeilles · fromage · pavot<br>– EDD : cuisiner avec des ingrédients simples et naturels</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Objectifs pédagogiques</p>
+    <p>– Lire et comprendre un texte documentaire<br>– Situer dans le temps (Antiquité romaine)<br>– Résoudre des problèmes mathématiques<br>– Pratiquer grammaire et conjugaison<br>– Participer à la préparation en respectant consignes et sécurité</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Compétences travaillées</p>
+    <p>– Langue : lire, comprendre, reformuler ; accords ; conjugaison présent/imparfait<br>– Histoire : éléments de vie quotidienne romaine<br>– Mathématiques : opérations simples<br>– EMC/EDD : sécurité en cuisine, partage, impact alimentaire</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Matériel nécessaire</p>
+    <p>– Fiche savillum complète + fiche individuelle élève<br>– Fromage/yaourt de brebis, farine, œufs, miel, graines de pavot<br>– Four, balance, saladier, maryse, fouet, moule terre cuite 22 cm<br>– Pour 28–30 élèves : prévoir 4 savillums</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Déroulement</p>
+    <p><b>Séance 1 :</b> lecture collective · frise chronologique · mots-clés : savillum, maryse, nappage</p>
+    <p><b>Séance 2 :</b> exercices différenciés · lecture-compréhension · quiz · maths</p>
+    <p><b>Séance 3 :</b> l'enseignant·e gère le four · les élèves mesurent, mélangent, fouettent · dictée audio via QR code</p>
+    <p><b>Séance 4 :</b> dégustation · échanges · production écrite ou dessin libre</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Différenciation</p>
+    <p><b>En difficulté :</b> lecture guidée · images-support · un exercice par rubrique<br><b>En avance :</b> recherche sur Caton l'Ancien · l'apiculture romaine</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Évaluation</p>
+    <p>– Coin des activités complété<br>– Production écrite<br>– Oral en groupe</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Ambiance sonore</p>
+    <p>Musique de la Rome antique : lyre, cithare ou aulos. Mots-clés : « musique romaine antique reconstitution »</p>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+<!-- LIVRET SAVILLUM -->
+<div id="s-livret-savillum" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>📚 Livret pédagogique — Savillum</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <p style="font-weight:bold;color:#1F3864;font-size:1rem;text-align:center;">Le Savillum — Livret pédagogique</p>
+    <p style="text-align:center;color:#2E5496;margin-bottom:12px;">8 activités interdisciplinaires</p>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">1. 🎨 Arts visuels</p>
+      <p style="margin:4px 0 0;">Dessiner ou décorer son savillum comme un dessert de fête romain</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">2. 🗺️ Géographie</p>
+      <p style="margin:4px 0 0;">Découvrir d'où venaient le fromage de brebis et le miel et les situer sur une carte de l'Empire romain</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">3. 🔬 Sciences</p>
+      <p style="margin:4px 0 0;">Observer pourquoi le savillum gonfle dans le four puis s'affaisse en refroidissant : comprendre l'effet de la température sur l'air emprisonné dans la pâte</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">4. 📖 Mots et langues</p>
+      <p style="margin:4px 0 0;">Chercher dans le dictionnaire les mots français nés du latin : caseus, mel, farina — d'où viennent-ils et que signifient-ils ?</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">5. ✍️ Écriture</p>
+      <p style="margin:4px 0 0;">Écrire la recette du savillum à la manière de Caton l'Ancien : phrases courtes, ordres simples, en glissant deux ou trois mots latins</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">6. 🎭 Théâtre</p>
+      <p style="margin:4px 0 0;">Imaginer et jouer une scène de banquet romain : le cuisinier, les invités, le maître de maison — une saynète à jouer en classe</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">7. 🥛 Alimentation</p>
+      <p style="margin:4px 0 0;">Découvrir le fromage de brebis : d'où vient-il, comment est-il fabriqué, dans quels pays le consomme-t-on aujourd'hui ?</p>
+    </div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;">
+      <p style="font-weight:bold;color:#1F3864;margin:0;">8. 🔢 Calcul</p>
+      <p style="margin:4px 0 0;">Calculer les quantités de la recette pour 8, 16 et 24 personnes</p>
+    </div>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+
+<!-- FICHE DULCIA -->
+<div id="s-fiche-dulcia" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>📄 Fiche enseignant — Dulcia domestica</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <p style="font-weight:bold;color:#1F3864;font-size:1rem;text-align:center;">Dulcia domestica — Fiche de préparation</p>
+    <p style="text-align:center;color:#2E5496;margin-bottom:12px;">« Les douceurs des empereurs romains » · Période 1 · Recette 2/3</p>
+    <div style="background:#EBF3FA;border-radius:10px;padding:10px;margin-bottom:12px;">
+      <p style="margin:3px 0;"><b>Niveau :</b> Cycle 2 et 3 — CE1 à CM2</p>
+      <p style="margin:3px 0;"><b>Séance 1 :</b> lecture et découverte (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 2 :</b> Coin des activités (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 3 :</b> cuisine sans cuisson (30–45 min)</p>
+      <p style="margin:3px 0;"><b>Séance 4 :</b> dégustation et réinvestissement (30 min)</p>
+    </div>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;">Domaines travaillés</p>
+    <p>– Langue : lire · vocabulaire culinaire, historique et latin<br>– Histoire : Ier siècle, Rome antique, l'Empire à son apogée<br>– Mathématiques : problèmes additifs et multiplicatifs<br>– DDM : routes commerciales romaines, origine des dattes et des pignons<br>– Initiation au latin : mots latins et descendants français</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Objectifs pédagogiques</p>
+    <p>– Lire et comprendre un texte documentaire<br>– Situer au Ier siècle, Rome antique<br>– Résoudre des problèmes simples<br>– Pratiquer grammaire et conjugaison<br>– Participer à la préparation des dulcia domestica</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Compétences travaillées</p>
+    <p>– Langue : lire, comprendre ; accords ; conjugaison<br>– Histoire : civilisation romaine, Ier siècle<br>– Mathématiques : opérations, portions<br>– Latin/EMC : transmission culturelle, le français vient du latin</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Matériel nécessaire</p>
+    <p>– Fiche complète + fiche individuelle<br>– 20 dattes Medjool, noix ou pignons, miel, sel fin<br>– Planche, couteau (adulte), casserole, cuillères, assiette, caissettes, cure-dents<br>– Budget : 10–18 € noix · 15–30 € pignons</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Déroulement</p>
+    <p><b>Séance 1 :</b> lecture collective · initiation au latin (dulcia → doux, domestica → domestique)</p>
+    <p><b>Séance 2 :</b> exercices différenciés · lecture-compréhension · quiz · maths</p>
+    <p><b>Séance 3 :</b> l'enseignant·e surveille le miel chaud · les élèves ouvrent, farcissent, referment, saupoudrent, déposent en caissette</p>
+    <p><b>Séance 4 :</b> dégustation sucré-salé · production « Imagine que tu es invité au banquet d'Apicius »</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Différenciation</p>
+    <p><b>En difficulté :</b> un exercice par rubrique · manipulation sans couteau<br><b>En avance :</b> recherche sur Apicius · traduction de mots latins</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Évaluation</p>
+    <p>– Coin des activités complété<br>– Production écrite<br>– Oral en groupe</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Ambiance sonore</p>
+    <p>Lyre, cithare ou aulos. Mots-clés : « musique romaine antique reconstitution »</p>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+<!-- LIVRET DULCIA -->
+<div id="s-livret-dulcia" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>📚 Livret pédagogique — Dulcia</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <p style="font-weight:bold;color:#1F3864;font-size:1rem;text-align:center;">Dulcia domestica — Livret pédagogique</p>
+    <p style="text-align:center;color:#2E5496;margin-bottom:12px;">8 activités interdisciplinaires</p>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">1. 🎨 Arts visuels</p><p style="margin:4px 0 0;">Dessiner ou décorer son plateau de dulcia domestica comme un dessert de fête romain</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">2. 🗺️ Géographie</p><p style="margin:4px 0 0;">Découvrir d'où venaient les dattes, les noix et les pignons et les situer sur une carte de l'Empire romain</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">3. 🔬 Sciences</p><p style="margin:4px 0 0;">Observer la dissolution du miel dans l'eau froide puis dans l'eau tiède : comparer, décrire et expliquer l'influence de la température</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">4. 📖 Mots et langues</p><p style="margin:4px 0 0;">Chercher dans le dictionnaire les mots français nés du latin : dulcia, domestica, dactylos — d'où viennent-ils et que signifient-ils ?</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">5. ✍️ Écriture</p><p style="margin:4px 0 0;">Écrire un carton d'invitation au banquet d'Apicius : une phrase d'accueil, la date, le menu, en glissant deux ou trois mots latins</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">6. 🎭 Théâtre</p><p style="margin:4px 0 0;">Imaginer et jouer une scène de banquet romain : le cuisinier, les invités, Apicius — une saynète à jouer en classe</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">7. 🌴 Alimentation</p><p style="margin:4px 0 0;">Découvrir la datte : d'où vient-elle, comment pousse-t-elle, quels sont ses bienfaits et dans quels pays la mange-t-on aujourd'hui ?</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">8. 🔢 Calcul</p><p style="margin:4px 0 0;">Écrire les quantités de la recette en chiffres romains : I, V, X, L…</p></div>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+
+
+<!-- SÉQUENCE DULCIA -->
+<div id="s-sequence-dulcia" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>🗂️ Séquence — Dulcia domestica</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <div style="text-align:center;padding:12px 0;">
+      <p style="font-size:1.05rem;font-weight:bold;color:#1F3864;margin:0;">Viens pâtisser avec Petit Chef Vincent !</p>
+      <p style="font-size:0.9rem;font-weight:bold;color:#2E5496;margin:4px 0;">Séquence pédagogique complète</p>
+      <p style="font-size:0.85rem;font-weight:bold;color:#1F3864;margin:0;">Dulcia domestica — Les douceurs des empereurs romains (Ier s. ap. J.-C.)</p>
+    </div>
+    <div style="background:#EBF3FA;border-radius:10px;padding:10px;margin-bottom:12px;">
+      <p style="margin:3px 0;"><b>Niveau :</b> Cycle 2 et 3 — CE1 à CM2</p>
+      <p style="margin:3px 0;"><b>Durée :</b> 4 séances — environ 3h au total</p>
+      <p style="margin:3px 0;"><b>Disciplines :</b> Français · Histoire · Maths · Initiation au latin · DDM · Arts visuels</p>
+    </div>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">1. Présentation</p>
+    <p>Séquence basée sur la recette des dulcia domestica, friandises de dattes farcies de la Rome antique, dont la source est le <i>De Re Coquinaria</i> d'Apicius (Ier siècle ap. J.-C.). Une recette sans cuisson, idéale pour entrer dans la civilisation romaine et s'initier au latin.</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">2. Objectifs</p>
+    <p>– Découvrir la Rome du Ier siècle par sa cuisine raffinée<br>– Lire et comprendre un texte documentaire<br>– S'initier au latin et à l'origine des mots français<br>– Réaliser une recette sans cuisson en autonomie</p>
+    <p><b>Français :</b> lecture · vocabulaire · conjugaison · accords<br><b>Histoire :</b> Ier siècle · Apicius · banquets romains<br><b>Maths :</b> problèmes additifs et multiplicatifs · chiffres romains<br><b>Latin :</b> dulcia, domestica, dactylos · le français vient du latin</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">3. Compétences du socle</p>
+    <p>– D1 Les langages : lire · comprendre · vocabulaire · initiation au latin<br>– D2 Méthodes : organiser · suivre un protocole · coopérer<br>– D3 Formation : sécurité · responsabilités<br>– D4 Systèmes naturels : dissolution · température<br>– D5 Représentations : Ier siècle romain · routes commerciales · transmission culturelle</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">4. Séances</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 1 — Lecture et découverte (45–60 min)</p>
+    <p>▸ Mise en situation · lecture collective · initiation au latin (dulcia → doux, domestica → domestique, dactylos → datte)<br>▸ Situer le Ier siècle sur la frise · l'Empire romain à son apogée</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 2 — Coin des activités (45–60 min)</p>
+    <p>▸ Français différencié : CE1–CE2 · CE2–CM1 · CM1–CM2<br>▸ Lecture-compréhension : « Le banquet du sénateur »<br>▸ Quiz · Maths (chiffres romains, calcul de cerneaux)</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 3 — Atelier cuisine sans cuisson (30–45 min)</p>
+    <p>▸ 20 dattes Medjool · noix ou pignons · miel · sel fin<br>▸ L'enseignant·e surveille le miel chaud<br>▸ Les élèves ouvrent, farcissent, referment, saupoudrent, déposent en caissette<br>▸ Pendant la préparation : dictée audio via le QR code</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 4 — Dégustation (30 min)</p>
+    <p>▸ Découverte du sucré-salé · discussion<br>▸ Production : « Imagine que tu es invité au banquet d'Apicius »</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">5. Différenciation</p>
+    <p><b>En difficulté :</b> un exercice par rubrique · manipulation sans couteau<br><b>En avance :</b> recherche sur Apicius · traduction de mots latins · écriture en chiffres romains</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">6. Évaluation</p>
+    <table style="width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:6px;">
+      <tr style="background:#1F3864;color:white;"><td style="padding:5px;border:1px solid #ccc;">Compétence</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">Acquis</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">En cours</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">Non acquis</td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Comprendre un texte documentaire</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Se repérer au Ier siècle romain</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Comprendre l'origine latine de mots français</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Résoudre un problème de maths</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Accorder les adjectifs · conjuguer</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Participer à la préparation</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+    </table>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">7. Ressources</p>
+    <p>– Source : Apicius, <i>De Re Coquinaria</i> — thelatinlibrary.com<br>– Arts visuels · Géographie · Sciences · Langues (latin) · Théâtre · Calcul (chiffres romains)</p>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+
+
+<!-- FICHE FALUDHAJ -->
+<div id="s-fiche-faludhaj" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>📄 Fiche enseignant — Faludhaj</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <p style="font-weight:bold;color:#1F3864;font-size:1rem;text-align:center;">Faludhaj — Fiche de préparation</p>
+    <p style="text-align:center;color:#2E5496;margin-bottom:12px;">« Le pudding des Califes de Bagdad » · Période 1 · Recette 3/3</p>
+    <div style="background:#EBF3FA;border-radius:10px;padding:10px;margin-bottom:12px;">
+      <p style="margin:3px 0;"><b>Niveau :</b> Cycle 2 et 3 — CE1 à CM2, adaptable CM2</p>
+      <p style="margin:3px 0;"><b>Séance 1 :</b> lecture et découverte (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 2 :</b> Coin des activités (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 3 :</b> cuisine (45–60 min)</p>
+      <p style="margin:3px 0;"><b>Séance 4 :</b> dégustation et réinvestissement (30 min)</p>
+    </div>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;">Domaines travaillés</p>
+    <p>– Langue : lire · vocabulaire culinaire, historique et arabe<br>– Histoire / Géographie : VIIIe–Xe siècle, Bagdad, empire abbasside, routes des épices<br>– Mathématiques : proportions et multiplications<br>– Découverte du monde : routes commerciales, origine des épices<br>– Ouverture culturelle : civilisation islamique médiévale</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Objectifs pédagogiques</p>
+    <p>– Lire et comprendre un texte documentaire<br>– Situer au VIIIe–Xe siècle, Bagdad<br>– Résoudre des problèmes de proportionnalité<br>– Pratiquer grammaire et conjugaison<br>– Comprendre que d'autres civilisations ont joué un rôle fondamental dans l'histoire pâtissière mondiale</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Compétences travaillées</p>
+    <p>– Langue : lire, comprendre ; accords ; conjugaison<br>– Histoire / Géographie : empire abbasside, routes commerciales<br>– Mathématiques : proportionnalité<br>– EMC : respecter et valoriser la diversité culturelle</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Matériel nécessaire</p>
+    <p>– Fiche complète + fiche individuelle<br>– Amidon/fécule, eau, miel, beurre clarifié, eau de rose, safran, pistaches<br>– Casserole à fond épais, fouet, cuillère en bois, assiette creuse ou coupelles, balance</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Déroulement</p>
+    <p><b>Séance 1 :</b> lecture collective · mise en commun (siècle, Bagdad, Califes, épices) · recherche de mots : Calife, abbasside, safran, eau de rose, amidon</p>
+    <p><b>Séance 2 :</b> exercices différenciés · lecture-compréhension · quiz · maths (proportionnalité)</p>
+    <p><b>Séance 3 :</b> l'enseignant·e gère la cuisson · les élèves infusent le safran, pèsent l'amidon, garnissent de pistaches</p>
+    <p><b>Séance 4 :</b> dégustation (texture, parfum, couleur, croquant) · production « Décris le faludhaj comme un poète à la cour du Calife »</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Différenciation</p>
+    <p><b>En difficulté :</b> un exercice par rubrique · tâches concrètes · images-support<br><b>En avance :</b> recherche sur Haroun al-Rachid, les Mille et Une Nuits, les routes des épices</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Évaluation</p>
+    <p>– Coin des activités complété<br>– Production écrite<br>– Oral en groupe</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:12px;">Ambiance sonore</p>
+    <p>Oud, qānūn, nāy. Mots-clés : « musique abbasside », « musique médiévale arabe » ou « oud instrumental »</p>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+<!-- LIVRET FALUDHAJ -->
+<div id="s-livret-faludhaj" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>📚 Livret pédagogique — Faludhaj</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <p style="font-weight:bold;color:#1F3864;font-size:1rem;text-align:center;">Faludhaj — Livret pédagogique</p>
+    <p style="text-align:center;color:#2E5496;margin-bottom:12px;">8 activités interdisciplinaires</p>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">1. 🎨 Arts visuels</p><p style="margin:4px 0 0;">Dessiner ou décorer son faludhaj comme un dessert de fête</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">2. 🗺️ Géographie</p><p style="margin:4px 0 0;">Découvrir d'où viennent le safran et la pistache et les situer sur une carte du monde</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">3. 🔬 Sciences</p><p style="margin:4px 0 0;">Observer pourquoi la préparation devient épaisse en chauffant : petite expérience à l'appui</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">4. 📖 Mots et langues</p><p style="margin:4px 0 0;">Chercher dans le dictionnaire les mots safran, pistache, amidon, ghee et Calife — d'où viennent-ils et que signifient-ils ?</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">5. ✍️ Écriture</p><p style="margin:4px 0 0;">Écrire le menu d'un banquet du Calife de Bagdad en utilisant deux ou trois mots arabes appris dans la recette</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">6. 🎭 Théâtre</p><p style="margin:4px 0 0;">Imaginer et jouer une scène de banquet à la cour du Calife : le cuisinier, les courtisans, le Calife — une saynète à jouer en classe</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">7. 🌰 Alimentation</p><p style="margin:4px 0 0;">Découvrir la pistache : d'où vient-elle, comment pousse-t-elle, dans quels pays la mange-t-on aujourd'hui ?</p></div>
+    <div style="background:white;border:1px solid #ddd;border-left:4px solid #2E5496;border-radius:8px;padding:10px;margin-bottom:8px;"><p style="font-weight:bold;color:#1F3864;margin:0;">8. 🔢 Calcul</p><p style="margin:4px 0 0;">Calculer les quantités de la recette pour nourrir toute la classe</p></div>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+<!-- SÉQUENCE FALUDHAJ -->
+<div id="s-sequence-faludhaj" class="screen" style="background:white;">
+  <div class="ens-topbar">
+    <button class="back" onclick="show('recette')">⬅️</button>
+    <h2>🗂️ Séquence — Faludhaj</h2>
+  </div>
+  <div style="padding:16px;font-size:0.88rem;color:#3E2008;">
+    <div style="text-align:center;padding:12px 0;">
+      <p style="font-size:1.05rem;font-weight:bold;color:#1F3864;margin:0;">Viens pâtisser avec Petit Chef Vincent !</p>
+      <p style="font-size:0.9rem;font-weight:bold;color:#2E5496;margin:4px 0;">Séquence pédagogique complète</p>
+      <p style="font-size:0.85rem;font-weight:bold;color:#1F3864;margin:0;">Faludhaj — Le pudding des Califes de Bagdad (VIIIe–Xe s.)</p>
+    </div>
+    <div style="background:#EBF3FA;border-radius:10px;padding:10px;margin-bottom:12px;">
+      <p style="margin:3px 0;"><b>Niveau :</b> Cycle 2 et 3 — CE1 à CM2, adaptable CM2</p>
+      <p style="margin:3px 0;"><b>Durée :</b> 4 séances — environ 3h30 au total</p>
+      <p style="margin:3px 0;"><b>Disciplines :</b> Français · Histoire · Géographie · Maths · DDM · Ouverture culturelle</p>
+    </div>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">1. Présentation</p>
+    <p>Séquence basée sur la recette du faludhaj, pudding doré parfumé à l'eau de rose et au safran, dont la source est le <i>Kitāb al-Ṭabīkh</i> d'Ibn Sayyar al-Warraq (Xe siècle). Une recette qui ouvre sur la civilisation islamique médiévale et les routes des épices.</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">2. Objectifs</p>
+    <p>– Découvrir Bagdad et l'empire abbasside par sa cuisine raffinée<br>– Lire et comprendre un texte documentaire<br>– Résoudre des problèmes de proportionnalité<br>– Comprendre le rôle d'autres civilisations dans l'histoire pâtissière</p>
+    <p><b>Français :</b> lecture · vocabulaire · conjugaison · accords<br><b>Histoire/Géo :</b> VIIIe–Xe siècle · Bagdad · routes des épices<br><b>Maths :</b> proportionnalité · multiplications<br><b>EMC :</b> valoriser la diversité culturelle</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">3. Compétences du socle</p>
+    <p>– D1 Les langages : lire · comprendre · vocabulaire<br>– D2 Méthodes : organiser · protocole · coopérer<br>– D3 Formation : sécurité · responsabilités<br>– D4 Systèmes naturels : épaississement · chaleur · amidon<br>– D5 Représentations : empire abbasside · routes commerciales · diversité culturelle</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">4. Séances</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 1 — Lecture et découverte (45–60 min)</p>
+    <p>▸ Mise en situation · lecture collective · mise en commun (siècle, Bagdad, Califes, épices)<br>▸ Recherche de mots : Calife, abbasside, safran, eau de rose, amidon · situer le VIIIe–Xe siècle</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 2 — Coin des activités (45–60 min)</p>
+    <p>▸ Français différencié : CE1–CE2 · CE2–CM1 · CM1–CM2<br>▸ Lecture-compréhension : « Le parfum du Faludhaj »<br>▸ Quiz · Maths (proportionnalité : recette × 5)</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 3 — Atelier cuisine (45–60 min)</p>
+    <p>▸ Amidon · eau · miel · beurre clarifié · eau de rose · safran · pistaches<br>▸ L'enseignant·e gère la cuisson (remuer sans arrêt)<br>▸ Les élèves infusent le safran, pèsent l'amidon, garnissent de pistaches<br>▸ Pendant la réfrigération : dictée audio via le QR code</p>
+    <p style="font-weight:bold;color:#2E5496;">Séance 4 — Dégustation (30 min)</p>
+    <p>▸ Texture, parfum, couleur, croquant · discussion<br>▸ Production : « Décris le faludhaj comme un poète à la cour du Calife »</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">5. Différenciation</p>
+    <p><b>En difficulté :</b> un exercice par rubrique · tâches concrètes · images-support<br><b>En avance :</b> recherche sur Haroun al-Rachid · les Mille et Une Nuits · les routes des épices</p>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">6. Évaluation</p>
+    <table style="width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:6px;">
+      <tr style="background:#1F3864;color:white;"><td style="padding:5px;border:1px solid #ccc;">Compétence</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">Acquis</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">En cours</td><td style="padding:5px;border:1px solid #ccc;text-align:center;">Non acquis</td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Comprendre un texte documentaire</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Situer Bagdad au VIIIe–Xe siècle</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Résoudre un problème de proportionnalité</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Accorder les adjectifs · conjuguer</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr style="background:#f5f5f5;"><td style="padding:5px;border:1px solid #ccc;">Valoriser la diversité culturelle</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+      <tr><td style="padding:5px;border:1px solid #ccc;">Participer à la préparation</td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td><td style="padding:5px;border:1px solid #ccc;"></td></tr>
+    </table>
+    <p style="font-weight:bold;color:#1F3864;border-bottom:2px solid #1F3864;padding-bottom:4px;margin-top:14px;">7. Ressources</p>
+    <p>– Source : Ibn Sayyar al-Warraq, <i>Kitāb al-Ṭabīkh</i> (trad. Nawal Nasrallah, 2007)<br>– Arts visuels · Géographie · Sciences · Langues (arabe) · Théâtre · Calcul</p>
+    <p style="text-align:center;font-size:0.75rem;color:#888;margin-top:16px;border-top:1px solid #ccc;padding-top:8px;">© Vincent Marmeisse — Viens pâtisser avec Petit Chef Vincent ! — INPI</p>
+  </div>
+</div>
+
+
+</body>
+</html>
