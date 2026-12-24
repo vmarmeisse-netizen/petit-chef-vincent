@@ -53,9 +53,18 @@ h2{color:#fff;background:#2f7a49;text-align:center;font-size:1.4rem;margin:30px 
 .mx{position:absolute;right:10px;top:8px;width:42px;height:42px;border-radius:50%;border:3px solid #2f6b45;background:#fff;color:#1f5133;font-size:1.8rem;line-height:1;cursor:pointer}
 .mbox .ht1{margin:6px 52px 6px 8px;text-align:left;font-size:1.5rem}
 @media(min-width:700px){.mainc{padding:18px 26px;gap:24px}.mainc img{width:130px;height:160px;flex-basis:130px}.mainc b{font-size:2.4rem}.mainc i{font-size:1.4rem}.mbox{padding:14px 26px 10px}.mbox .ht1{font-size:2.3rem}}
+.mainc{flex-direction:column;justify-content:center;gap:14px;padding:26px 14px 28px;text-align:center;background:#fff}
+.mainc b{font-size:2rem;color:#1f5133}
+@media(min-width:700px){.mainc{padding:38px 26px 40px}.mainc b{font-size:3rem}}
+.mainc{background:#fff8dc}
+.mainc b.pl{background:#2f7a49;color:#fff;border-radius:30px;padding:10px 26px;font-size:1.7rem;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mainc i.sub{font-style:normal;font-size:1.15rem;color:#2c3e33;max-width:30ch}
+@media(min-width:700px){.mainc b.pl{font-size:2.6rem;padding:12px 40px}.mainc i.sub{font-size:1.6rem;max-width:none}}
+.mainc img.cov{width:150px;height:auto;aspect-ratio:4/5;flex:none;object-fit:cover;object-position:top;border:3px solid #2f7a49;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+@media(min-width:700px){.mainc img.cov{width:230px}}
 </style></head><body>
 <div class="logo"><img src="assets/petit-chef-vincent.jpg" alt="Petit Chef Vincent"><b>Petit Chef Vincent<img class="oiseau" src="assets/rouge-gorge.png?v=1" alt=""></b></div>
-<button type="button" class="mainc" id="open26"><img src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre"><span class="mt"><b>26 desserts de France</b><i>Le livre, le guide numérique, l'album et les desserts préférés</i></span><span class="btn">Entrer</span></button>
+<button type="button" class="mainc" id="open26"><b class="pl">26 desserts de France</b><img class="cov" src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre Le Tour de France des Desserts"><i class="sub">Le livre, le guide numérique, l'album et les desserts préférés</i><span class="btn">Entrer</span></button>
 <div class="modal" id="m26" hidden role="dialog" aria-modal="true" aria-label="26 desserts de France"><div class="mbox"><button type="button" class="mx" id="close26" aria-label="Fermer">×</button><h2 class="ht1">26 desserts de France</h2>
 <a class="hr on" href="tour-de-france/index.html"><img src="assets/guide.jpg" alt="Guide numérique"><div class="ht"><b>Guide numérique</b><span>26 recettes régionales</span></div><div class="btn">Entrer</div></a>
 <div class="hr off"><img src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre"><div class="ht"><b>Acheter le livre</b><span>Le Tour de France des Desserts</span></div><div class="tag">Bientôt</div></div>
