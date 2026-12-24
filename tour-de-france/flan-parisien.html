@@ -242,6 +242,7 @@ body.sub header,body.sub .tailles{display:none!important}
 .ggrid .gbig .ic{font-size:3.4rem}
 .ggrid .gbig small{font-size:.95rem}
 .stp .pic{font-size:3.6rem!important}
+.gpic{display:flex;gap:10px;justify-content:center;margin-top:8px}.gpic figure{flex:1;margin:0}.gpic img{width:100%;border-radius:14px;display:block}.gpic figcaption{font-weight:bold;font-style:italic;color:#b3202a;font-size:1.25rem;margin-top:4px}
 .stp .n{width:64px!important;height:64px!important;line-height:64px!important;font-size:2.2rem!important}
 .stp .tx{font-size:1.45rem!important}
 .vhome .tailles{margin-top:8px}
@@ -620,7 +621,8 @@ pv.appendChild(intro2);pv.appendChild(sw);pv.appendChild(vv);pdf.style.marginTop
 var steps=$$('.pr ol li').map(function(li){return li.textContent.trim()});
 var who=['a','ta','t','t','ta','a','a','ta','ta','ta','t'];
 var wl={a:'L’adulte',t:'Toi',ta:'Toi et l’adulte'};
-var ic=['🔥','🧈','🍴','🥚','🥛','🥣','🥄','🍮','🔥','⏲️','❄️'];
+var GI={};$$('#gestes .geste').forEach(function(g){var h=$('h3',g),im=$('img',g);if(h&&im)GI[h.textContent.trim()]=im.getAttribute('src')});
+var gm={1:['Beurrer','Foncer'],7:['Garnir']};
 var pv=V.patisse,i=0,n=steps.length;
 var box=document.createElement('div');pv.appendChild(box);
 var bravo=document.createElement('div');bravo.className='bravo';bravo.style.display='none';
@@ -629,11 +631,12 @@ var vv=document.createElement('div');vv.appendChild(ok);bravo.appendChild(vv);
 bravo.appendChild(big('b','😋','On goûte !','Le flan se mange froid','#p-gouter'));
 bravo.appendChild(big('y','🎲','Je joue','Des jeux dès 6 ans','#agemenu'));
 pv.appendChild(bravo);
+function gpic(k){var l=gm[k];if(!l)return '';var o='<div class="gpic">';l.forEach(function(n){if(GI[n])o+='<figure><img src="'+GI[n]+'" alt="'+n+'"><figcaption>'+n+'</figcaption></figure>'});return o+'</div>'}
 function draw(){
  if(i>=n){box.style.display='none';bravo.style.display='';window.scrollTo(0,0);return}
  box.style.display='';bravo.style.display='none';
  var p='';for(var k=0;k<n;k++)p+='<span'+(k<=i?' class="on"':'')+'></span>';
- box.innerHTML='<div class="prg">'+p+'</div><div class="stp"><div class="of">Étape '+(i+1)+' sur '+n+'</div><div class="n">'+(i+1)+'</div><span class="who '+who[i]+'">'+wl[who[i]]+'</span><div class="tx">'+steps[i]+'</div><div class="pic">'+ic[i]+'</div></div><div class="vnav"><button id="sprev"'+(i===0?' disabled':'')+'>← Avant</button><button class="go" id="snext">'+(i===n-1?'Terminé !':'Après →')+'</button></div>';
+ box.innerHTML='<div class="prg">'+p+'</div><div class="stp"><div class="of">Étape '+(i+1)+' sur '+n+'</div><div class="n">'+(i+1)+'</div><span class="who '+who[i]+'">'+wl[who[i]]+'</span><div class="tx">'+steps[i]+'</div>'+gpic(i)+'</div><div class="vnav"><button id="sprev"'+(i===0?' disabled':'')+'>← Avant</button><button class="go" id="snext">'+(i===n-1?'Terminé !':'Après →')+'</button></div>';
  $('#sprev').onclick=function(){i--;draw();window.scrollTo(0,0)};
  $('#snext').onclick=function(){i++;draw();window.scrollTo(0,0)};
 }
