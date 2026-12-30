@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="fr"><head><meta name="description" content="Petit Chef Vincent : des livres de pâtisserie pour les enfants. Viens pâtisser avec Petit Chef Vincent ! Le Tour de France des Desserts, 26 recettes régionales à faire avec un adulte."><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Petit Chef Vincent</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff}
+body{max-width:none;width:100%;margin:0;min-height:100vh;padding:26px 14px 46px;font-family:'Liberation Serif','Times New Roman',serif;color:#17402a;background-color:#fff;background-image:linear-gradient(90deg,rgba(60,140,80,.45) 50%,transparent 50%),linear-gradient(rgba(60,140,80,.45) 50%,transparent 50%);background-size:26px 26px}
+a{color:inherit;text-decoration:none}
+.logo{text-align:center;color:#fff}
+.logo img{width:132px;height:132px;border-radius:50%;border:5px solid #2f7a49;display:block;margin:0 auto;background:#fff3dc;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.logo b{position:relative;display:inline-block;font-size:2.1rem;margin-top:12px;letter-spacing:.5px;background:#2f7a49;padding:6px 26px;border-radius:30px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.logo b .oiseau{position:absolute;width:34px;height:auto;left:44px;bottom:calc(100% - 11px);margin:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.card{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);border-radius:18px;overflow:hidden;text-align:center;display:flex;flex-direction:column;border:4px solid #2f7a49}
+.card img{width:100%;display:block;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.card .t{padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;justify-content:space-between}
+.card b{font-size:1.25rem;line-height:1.2;display:block}
+.card span{font-size:1.05rem;line-height:1.25;display:block}
+.on{border-color:#2f7a49;box-shadow:0 0 0 4px #f6d98b}
+.btn{display:inline-block;background:#082555;color:#fff;font-weight:bold;font-size:1.1rem;padding:8px 18px;border-radius:24px}
+.on img{object-fit:cover}
+.off{background:#f3f6f3}.off .t{opacity:.8}.off img{filter:grayscale(.55)}
+.tag{display:inline-block;background:#dbe9de;color:#1f5133;font-weight:bold;font-size:1.05rem;padding:6px 12px;border-radius:20px}
+h2{color:#fff;background:#2f7a49;text-align:center;font-size:1.4rem;margin:30px auto 4px;display:table;padding:6px 24px;border-radius:30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.grid .card .t{padding:20px 8px 18px;gap:12px}
+@media(min-width:700px){body{padding:34px 28px 56px}.logo img{width:190px;height:190px}.logo b{font-size:3rem;padding:8px 38px}.logo b .oiseau{width:50px;left:64px;bottom:calc(100% - 16px)}.row,.grid{gap:22px}.row{margin-top:30px}.card b{font-size:1.8rem}.card span{font-size:1.4rem}.btn,.tag{font-size:1.4rem}h2{font-size:2rem}}
+.grid .card img.couv{aspect-ratio:2/3;object-fit:cover;object-position:center}
+.album{display:flex;flex-direction:row;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;text-align:left}
+.album .ph{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:#dbe9de;border:4px solid #2f7a49;display:flex;align-items:center;justify-content:center;font-size:2.2rem;line-height:1}
+.album .tx{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.album .tx b{font-size:1.25rem}
+.album .tx span{font-size:1.05rem}
+.album .tx small{font-size:.95rem;line-height:1.3;opacity:.9}
+@media(min-width:700px){.album{margin-top:22px;padding:20px 26px;gap:22px}.album .ph{width:96px;height:96px;font-size:3rem}.album .tx b{font-size:1.8rem}.album .tx span{font-size:1.4rem}.album .tx small{font-size:1.1rem}}
+</style><style>.dpc{display:flex;flex-direction:row;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;text-align:left;text-decoration:none;color:inherit;background:#fbf3e4;border:4px solid #6b3a10}
+.dpc .av{width:86px;height:86px;flex:0 0 86px;border-radius:50%;border:4px solid #c19a6b;background:#fff;object-fit:contain;aspect-ratio:auto;padding:3px}
+.dpc .tx{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.dpc b{font-size:1.25rem;color:#6b3a10}
+.dpc .pills{display:flex;flex-wrap:wrap;gap:6px}.dpc i{font-style:normal;background:#a02438;color:#fff;border-radius:999px;padding:3px 12px;font-size:.95rem;font-weight:bold}
+@media(min-width:700px){.dpc{padding:20px 26px;gap:22px}.dpc .av{width:120px;height:120px;flex-basis:120px}.dpc b{font-size:1.8rem}.dpc span{font-size:1.4rem}.dpc i{font-size:1.1rem}}.dpc.off{background:#f3f6f3;border-color:#2f6b45}.dpc.off i{background:#6f8f7a}.hub{background:#fff;border:4px solid #2f6b45;border-radius:22px;padding:8px 14px;margin:0 0 14px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.hr{display:flex;align-items:center;gap:14px;padding:12px 4px;text-decoration:none;color:inherit;border-top:2px solid #dbe9de}
+.hr:first-child{border-top:0}
+.hr img{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border-radius:12px}
+.hr img.av{border-radius:50%;object-fit:contain;border:3px solid #c19a6b;background:#fff;padding:2px}
+.hr .ph{width:76px;height:76px;flex:0 0 76px;border-radius:50%;border:3px solid #2f6b45;background:#dbe9de;display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.ht{flex:1;display:flex;flex-direction:column;gap:3px;text-align:left}
+.ht b{font-size:1.2rem;color:#1f5133}.ht span{font-size:1rem;color:#2c3e33}.ht small{font-size:.9rem;color:#2c3e33}
+.hr.on{background:#fff8dc;border-radius:14px}.hr.off img{filter:grayscale(.55)}.hr.off .ht{opacity:.85}
+.hr .tag,.hr .btn{flex:0 0 auto}
+@media(min-width:700px){.hub{padding:14px 26px}.hr img,.hr .ph{width:110px;height:110px;flex-basis:110px}.ht b{font-size:1.8rem}.ht span{font-size:1.4rem}.ht small{font-size:1.1rem}}
+.hub .ht1{margin:6px 0 4px;text-align:center;font-size:1.6rem;color:#1f5133;background:none;padding:0;border:0;box-shadow:none;display:block}@media(min-width:700px){.hub .ht1{font-size:2.3rem}}.mainc{display:flex;align-items:center;gap:14px;width:100%;margin-top:22px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;background:#fff8dc;border:4px solid #2f7a49;border-radius:22px;box-shadow:0 0 0 4px #f6d98b,0 3px 8px rgba(0,0,0,.2)}
+.mainc img{width:84px;height:104px;flex:0 0 84px;object-fit:cover;object-position:top;border-radius:10px}
+.mainc .mt{flex:1;display:flex;flex-direction:column;gap:4px}.mainc b{font-size:1.5rem;color:#1f5133;line-height:1.15}.mainc i{font-style:normal;font-size:1rem;color:#2c3e33}
+.modal{position:fixed;inset:0;background:rgba(10,30,18,.6);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}.modal[hidden]{display:none}
+.mbox{position:relative;background:#fff;border:4px solid #2f6b45;border-radius:22px;max-width:780px;width:100%;max-height:92vh;overflow:auto;padding:10px 14px 8px}
+.mx{position:absolute;right:10px;top:8px;width:42px;height:42px;border-radius:50%;border:3px solid #2f6b45;background:#fff;color:#1f5133;font-size:1.8rem;line-height:1;cursor:pointer}
+.mbox .ht1{margin:6px 52px 6px 8px;text-align:left;font-size:1.5rem}
+@media(min-width:700px){.mainc{padding:18px 26px;gap:24px}.mainc img{width:130px;height:160px;flex-basis:130px}.mainc b{font-size:2.4rem}.mainc i{font-size:1.4rem}.mbox{padding:14px 26px 10px}.mbox .ht1{font-size:2.3rem}}
+.mainc{flex-direction:column;justify-content:center;gap:14px;padding:26px 14px 28px;text-align:center;background:#fff}
+.mainc b{font-size:2rem;color:#1f5133}
+@media(min-width:700px){.mainc{padding:38px 26px 40px}.mainc b{font-size:3rem}}
+.mainc{background:#fff8dc}
+.mainc b.pl{background:#2f7a49;color:#fff;border-radius:30px;padding:10px 26px;font-size:1.7rem;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mainc i.sub{font-style:normal;font-size:1.15rem;color:#2c3e33;max-width:30ch}
+@media(min-width:700px){.mainc b.pl{font-size:2.6rem;padding:12px 40px}.mainc i.sub{font-size:1.6rem;max-width:none}}
+.mainc img.cov{width:min(76vw,300px);height:auto;aspect-ratio:4/5;flex:none;object-fit:cover;object-position:top;border:3px solid #2f7a49;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+@media(min-width:700px){.mainc img.cov{width:min(80vw,560px)}}
+</style></head><body>
+<div class="logo"><img src="assets/petit-chef-vincent.jpg" alt="Petit Chef Vincent"><b>Petit Chef Vincent<img class="oiseau" src="assets/rouge-gorge.png?v=1" alt=""></b></div>
+<button type="button" class="mainc" id="open26"><b class="pl">26 desserts de France</b><img class="cov" src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre Le Tour de France des Desserts"><i class="sub">Le livre, le guide numérique, l'album et les spécialités de Petit Chef Vincent</i><span class="btn">Entrer</span></button>
+<div class="modal" id="m26" hidden role="dialog" aria-modal="true" aria-label="26 desserts de France"><div class="mbox"><button type="button" class="mx" id="close26" aria-label="Fermer">×</button><h2 class="ht1">26 desserts de France</h2>
+<a class="hr on" href="tour-de-france/index.html"><img src="assets/guide.jpg" alt="Guide numérique"><div class="ht"><b>Guide numérique</b><span>26 recettes régionales</span></div><div class="btn">Entrer</div></a>
+<div class="hr off"><img src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre"><div class="ht"><b>Acheter le livre</b><span>Le Tour de France des Desserts</span></div><div class="tag">Bientôt</div></div>
+<a class="hr on" href="tour-de-france/mur-des-desserts.html"><div class="ph" aria-hidden="true">📸</div><div class="ht"><b>Dépose ici la photo de tes desserts</b><span>Le mur des desserts des enfants</span><small>Chaque photo est relue par Petit Chef Vincent avant d'être publiée. Nous publions uniquement les desserts, sans visage d'enfant.</small></div><div class="btn">Entrer</div></a>
+<div class="hr off"><img class="av" src="desserts-preferes/assets/petit-chef.png" alt="Petit Chef Vincent"><div class="ht"><b>Les spécialités de Petit Chef Vincent</b><span>Cinq recettes à partager en famille</span></div><div class="tag">Bientôt</div></div>
+</div></div>
+<script>(function(){var o=document.getElementById('open26'),m=document.getElementById('m26'),c=document.getElementById('close26');function op(){m.hidden=false;document.body.style.overflow='hidden'}function cl(){m.hidden=true;document.body.style.overflow=''}o.addEventListener('click',op);c.addEventListener('click',cl);m.addEventListener('click',function(e){if(e.target===m)cl()});document.addEventListener('keydown',function(e){if(e.key==='Escape')cl()})})();</script>
+<!-- Les autres ouvrages : masqués (display:none) le 24/12/2026, toujours dans la page, à réafficher en retirant le style -->
+<h2 style="display:none">Les autres ouvrages</h2>
+<div class="grid" style="display:none">
+<div class="card off"><img class="couv" src="assets/couverture-maternelle.jpg" alt="Couverture du guide enseignant"><div class="t"><b>Maternelle</b><span>Guide enseignant</span><div class="tag">Parution 2027-2028</div></div></div>
+<div class="card off"><img class="couv" src="assets/couverture-famille.jpg" alt="Couverture du livre famille"><div class="t"><b>Famille</b><span>Recettes et jeux pour les enfants de 3 à 5 ans</span><div class="tag">Parution 2027-2028</div></div></div>
+<div class="card off"><img class="couv" src="assets/couverture-livre-historique.jpg?v=1" alt="Couverture du livre historique"><div class="t"><b>Livre historique</b><span>Les recettes à travers l'Histoire</span><div class="tag">Parution 2027-2028</div></div></div>
+<div class="card off"><img class="couv" src="assets/boutique.jpg?v=1" alt="La boutique de Petit Chef Vincent"><div class="t"><b>Boutique</b><span>Les produits Petit Chef Vincent</span><div class="tag">Bientôt</div></div></div>
+</div>
+</body></html>
