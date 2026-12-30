@@ -62,15 +62,37 @@ h2{color:#fff;background:#2f7a49;text-align:center;font-size:1.4rem;margin:30px 
 @media(min-width:700px){.mainc b.pl{font-size:2.6rem;padding:12px 40px}.mainc i.sub{font-size:1.6rem;max-width:none}}
 .mainc img.cov{width:min(76vw,300px);height:auto;aspect-ratio:4/5;flex:none;object-fit:cover;object-position:top;border:3px solid #2f7a49;border-radius:12px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 @media(min-width:700px){.mainc img.cov{width:min(80vw,560px)}}
+.ext{margin-top:8px;font:inherit;font-weight:bold;font-size:1.05rem;background:#2f7a49;color:#fff;border:0;border-radius:22px;padding:8px 16px;cursor:pointer}
+.hr.off .ext{opacity:1}
+.xv{position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column}.xv[hidden]{display:none}
+.xv header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:#2f7a49;color:#fff;font-weight:bold;font-size:1.15rem}
+.xv header button{flex:0 0 auto;background:#fff;color:#1f5133;border:0;border-radius:50%;width:40px;height:40px;font-size:1.5rem;font-weight:bold;cursor:pointer}
+.xn{display:flex;gap:8px;justify-content:center;padding:8px;background:#fff}
+.xn button{font:inherit;font-weight:bold;font-size:1.05rem;border-radius:22px;padding:8px 18px;cursor:pointer;border:2px solid #082555;background:#fff;color:#082555}
+.xn button[aria-pressed=true]{background:#082555;color:#fff}
+.xs{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#2b2b2b}
+.xs>div{min-width:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:6px}
+.xs img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.xg{flex:1;min-height:0;overflow-y:auto;background:#cfe4f5}.xg img{width:100%;max-width:700px;margin:0 auto;display:block}
+.xv footer{padding:10px 12px;background:#fff6d6;text-align:center;font-size:1.05rem;color:#1f5133}
+.insta{display:flex;justify-content:center;margin:22px 0 8px}.insta a{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f5133;border:3px solid #2f6b45;border-radius:999px;padding:10px 20px;font-weight:bold;font-size:1.1rem;text-decoration:none}.insta svg{width:26px;height:26px;flex:0 0 26px}@media(min-width:700px){.insta a{font-size:1.5rem;padding:12px 28px}.insta svg{width:34px;height:34px;flex-basis:34px}}
 </style></head><body>
 <div class="logo"><img src="assets/petit-chef-vincent.jpg" alt="Petit Chef Vincent"><b>Petit Chef Vincent<img class="oiseau" src="assets/rouge-gorge.png?v=1" alt=""></b></div>
 <button type="button" class="mainc" id="open26"><b class="pl">26 desserts de France</b><img class="cov" src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre Le Tour de France des Desserts"><i class="sub">Le livre, le guide numérique, l'album et les spécialités de Petit Chef Vincent</i><span class="btn">Entrer</span></button>
 <div class="modal" id="m26" hidden role="dialog" aria-modal="true" aria-label="26 desserts de France"><div class="mbox"><button type="button" class="mx" id="close26" aria-label="Fermer">×</button><h2 class="ht1">26 desserts de France</h2>
+<div class="hr off"><img src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre"><div class="ht"><b>Acheter le livre</b><span>Le Tour de France des Desserts</span><button type="button" class="ext" id="openExt">Voir un extrait gratuit</button></div><div class="tag">Bientôt</div></div>
 <a class="hr on" href="tour-de-france/index.html"><img src="assets/guide.jpg" alt="Guide numérique"><div class="ht"><b>Guide numérique</b><span>26 recettes régionales</span></div><div class="btn">Entrer</div></a>
-<div class="hr off"><img src="assets/couverture-livre.jpg?v=oiseaux2" alt="Couverture du livre"><div class="ht"><b>Acheter le livre</b><span>Le Tour de France des Desserts</span></div><div class="tag">Bientôt</div></div>
 <a class="hr on" href="tour-de-france/mur-des-desserts.html"><div class="ph" aria-hidden="true">📸</div><div class="ht"><b>Dépose ici la photo de tes desserts</b><span>Le mur des desserts des enfants</span><small>Chaque photo est relue par Petit Chef Vincent avant d'être publiée. Nous publions uniquement les desserts, sans visage d'enfant.</small></div><div class="btn">Entrer</div></a>
-<div class="hr off"><img class="av" src="desserts-preferes/assets/petit-chef.png" alt="Petit Chef Vincent"><div class="ht"><b>Les spécialités de Petit Chef Vincent</b><span>Cinq recettes à partager en famille</span></div><div class="tag">Bientôt</div></div>
+<!-- Les spécialités de Petit Chef Vincent : masquées (display:none) le 30/12/2026, toujours dans la page, à réafficher en retirant le style -->
+<div class="hr off" style="display:none"><img class="av" src="desserts-preferes/assets/petit-chef.png" alt="Petit Chef Vincent"><div class="ht"><b>Les spécialités de Petit Chef Vincent</b><span>Cinq recettes à partager en famille</span></div><div class="tag">Bientôt</div></div>
 </div></div>
+<div class="insta"><a href="https://www.instagram.com/petit_chef_vincent/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6b45" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="#2f6b45" stroke="none"/></svg>Suis Petit Chef Vincent sur Instagram</a></div>
+<div class="xv" id="xv" hidden role="dialog" aria-modal="true" aria-label="Extrait gratuit"><header><span>Extrait gratuit : le Flan Parisien</span><button type="button" id="xclose" aria-label="Fermer">×</button></header>
+<div class="xn"><button type="button" id="bL" aria-pressed="true">Le livre</button><button type="button" id="bG" aria-pressed="false">Le guide</button></div>
+<div class="xs" id="xL"><div><img src="assets/extrait/livre1.jpg" alt="Le livre, page 1 du Flan Parisien"></div><div><img src="assets/extrait/livre2.jpg" alt="Le livre, page 2 du Flan Parisien"></div><div><img src="assets/extrait/livre3.jpg" alt="Le livre, page 3 du Flan Parisien"></div></div>
+<div class="xg" id="xG" hidden><img src="assets/extrait/guide1.jpg" alt="Le guide numérique, étape 1, le Flan Parisien"></div>
+<footer><b>Tu aimes ?</b> Le livre complet, avec ses 26 recettes et le guide numérique, arrive bientôt ici.</footer></div>
+<script>(function(){var x=document.getElementById('xv'),L=document.getElementById('xL'),G=document.getElementById('xG'),bL=document.getElementById('bL'),bG=document.getElementById('bG');function sh(l){L.hidden=!l;G.hidden=l;bL.setAttribute('aria-pressed',l);bG.setAttribute('aria-pressed',!l)}document.getElementById('openExt').addEventListener('click',function(e){e.stopPropagation();sh(true);x.hidden=false});document.getElementById('xclose').addEventListener('click',function(){x.hidden=true});bL.addEventListener('click',function(){sh(true)});bG.addEventListener('click',function(){sh(false)});document.addEventListener('keydown',function(e){if(e.key==='Escape')x.hidden=true})})();</script>
 <script>(function(){var o=document.getElementById('open26'),m=document.getElementById('m26'),c=document.getElementById('close26');function op(){m.hidden=false;document.body.style.overflow='hidden'}function cl(){m.hidden=true;document.body.style.overflow=''}o.addEventListener('click',op);c.addEventListener('click',cl);m.addEventListener('click',function(e){if(e.target===m)cl()});document.addEventListener('keydown',function(e){if(e.key==='Escape')cl()})})();</script>
 <!-- Les autres ouvrages : masqués (display:none) le 24/12/2026, toujours dans la page, à réafficher en retirant le style -->
 <h2 style="display:none">Les autres ouvrages</h2>
