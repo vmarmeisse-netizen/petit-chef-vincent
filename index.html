@@ -2,12 +2,12 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#fff}
-body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-a{display:block;line-height:0;-webkit-tap-highlight-color:transparent}
-img{max-height:92vh;max-width:90vw;width:auto;height:auto;transition:transform .25s ease}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;font-family:'Liberation Serif','Times New Roman',serif}
+a{display:flex;flex-direction:column;align-items:center;gap:14px;color:#2f7a49;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.mot{font-size:clamp(1.5rem,4.2vw,2.4rem);font-weight:bold;text-align:center;line-height:1.25;max-width:90vw}
+img{max-height:50vh;max-width:70vw;width:auto;height:auto;transition:transform .25s ease}
 a:hover img,a:focus img{transform:scale(1.04)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style></head><body>
-<h1 class="sr">Petit Chef Vincent</h1>
-<a href="accueil.html" aria-label="Entrer chez Petit Chef Vincent"><img src="assets/petit-chef-fouet.png" alt="Petit Chef Vincent, avec son fouet et sa cuillère en bois. Clique pour entrer."></a>
+<a href="accueil.html" aria-label="Entrer chez Petit Chef Vincent"><h1 class="sr">Petit Chef Vincent</h1><span class="mot">Bonjour, je m’appelle</span><img src="assets/petit-chef-fouet.png" alt="Petit Chef Vincent, avec son fouet et sa cuillère en bois. Clique pour entrer."><span class="mot">Petit Chef Vincent !</span></a>
 </body></html>
